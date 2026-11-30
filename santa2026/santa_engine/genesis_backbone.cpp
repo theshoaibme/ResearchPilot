@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Md Shoaib Khan. All Rights Reserved.
+// Proprietary and Confidential — See /LICENSE for terms.
 // GENESIS_BACKBONE: Hub-Cluster Subgraph Ruin (k = 3..9 Targets + Shared Hubs!) & Cheapest-First Generator Reconstruction
 // Breaks frozen global backbones that 1/2/3-target LNS cannot move:
 //   Mode 1 (Hub-Cluster Subgraph Ruin on Frontier DAGs):

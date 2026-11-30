@@ -1,0 +1,34 @@
+PROPRIETARY AND CONFIDENTIAL SOFTWARE LICENSE
+Copyright (c) 2026 Md Shoaib Khan. All Rights Reserved.
+
+1. OWNERSHIP AND SCOPE
+All original source code, optimization engines, mathematical formulations,
+hypergraph search algorithms, register-allocation schedulers, MILP pipelines,
+and orchestration scripts contained in this repository (including, without
+limitation, all original modules under `santa_engine/`, `src/`, and root-level
+tooling created for the Kaggle Santa 2026 - The Elf Calculator competition) are
+the sole and exclusive proprietary property of Md Shoaib Khan.
+
+2. ALL RIGHTS RESERVED — NO UNAUTHORIZED USE OR COPYING
+No part of the proprietary software in this repository may be copied,
+reproduced, distributed, published, sublicensed, reverse-engineered, modified,
+used to train machine learning models, or transmitted in any form or by any
+means (electronic, mechanical, or otherwise) without the prior express written
+permission of Md Shoaib Khan.
+
+3. KAGGLE COMPETITION RULES COMPLIANCE
+In accordance with the official rules of the Kaggle "Santa 2026 - The Elf
+Calculator" competition, this codebase remains strictly private and proprietary
+throughout the active competition period. Open-source release obligations under
+official competition rules apply solely if and when required for verified prize
+eligibility after the final submission deadline.
+
+4. THIRD-PARTY OPEN-SOURCE NOTICES
+Reference public benchmark data and adapted baseline files located in
+`public_frontier/` as well as `cpp_engines/rudolph.cpp` and
+`cpp_engines/lns_frontier.cpp` originate from public Kaggle notebooks released
+by their respective authors under the Apache License, Version 2.0
+(https://www.apache.org/licenses/LICENSE-2.0) and remain subject to Apache 2.0
+terms and attributions. All original extensions, custom C++20/Rust/Python
+solvers in `santa_engine/`, and proprietary workflows remain strictly governed
+by Sections 1–3 above.

@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Md Shoaib Khan. All Rights Reserved.
+# Proprietary and Confidential — See /LICENSE for terms.
 """Unified 10-core Santa Engine: Alternative-Basin HyperWalk + Joint-Cone Frontier Breaker."""
 
 from __future__ import annotations

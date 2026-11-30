@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Md Shoaib Khan. All Rights Reserved.
+# Proprietary and Confidential — See /LICENSE for terms.
 """10-Core Exact Hub-Pool Steiner MILP Optimizer for Santa 2026.
 
 Constructs a dense candidate hub pool around each frontier DAG V0:

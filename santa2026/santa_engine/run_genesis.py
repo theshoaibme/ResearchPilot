@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Md Shoaib Khan. All Rights Reserved.
+# Proprietary and Confidential — See /LICENSE for terms.
 """10-Core Genesis Backbone Runner: k=3..9 Hub-Cluster Subgraph Ruin + Bottom-Up Generator Reconstruction."""
 
 from __future__ import annotations

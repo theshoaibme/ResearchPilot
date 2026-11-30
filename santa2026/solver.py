@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Md Shoaib Khan. All Rights Reserved.
+# Proprietary and Confidential — See /LICENSE for terms.
 """Baseline multi-target solver and portfolio combiner for Santa 2026."""
 
 from __future__ import annotations

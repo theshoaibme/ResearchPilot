@@ -102,3 +102,24 @@
    - Ablate `OmniModalityStem + PhysicsFiLM`, `2.5D slabs vs 2D slices`, `Multi-Scale Heads`, `TTA`, and `Temperature Scaling`.
 4. **Reproducibility & Honest Limitations:**
    - Lock random seeds (`seed=42`), save exact configs/manifests/hashes, plot full-scale training curves (no misleading zoomed Y-axes), and explicitly document remaining limitations (e.g., sample size, 2D vs 3D, resolution trade-offs) in the paper and model card.
+
+---
+
+## 8. Automated Model Quality Gate & Percentage Reporting Standard
+
+> **Goal:** Never declare a checkpoint **"BEST"** if any head collapses, miscalibrates, or fails minimum clinical quality. Every evaluation must output an explicit **`PASS` / `INVALID`** gate and human-readable **percentage (`%`)** scores for every head.
+
+1. **Per-Head Quality Gate (`PASS` vs `INVALID`):**
+   A head is marked **`[INVALID]`** (blocking "World-Best" certification) if **any** of the following fail:
+   - **No Class Collapse:** `Sensitivity >= 50.0%` **AND** `Specificity >= 50.0%`.
+   - **Calibration Gate:** `ECE <= 0.08` (i.e. `Calibration Score >= 92.0%`; target `ECE < 0.05` / `>= 95.0%`).
+   - **Performance Floor:**
+     - **High-SNR Structural Heads** (`cxr_4class`, `tcga_lgg`, `busi_3class`): `Accuracy >= 90.0%`, `Macro-F1 >= 88.0%`, `AUROC >= 93.0%`.
+     - **Fine-Grained / Low-Contrast Heads** (`kidney_ct_abn`, `ultrasound_nerve`, `cbis_ddsm`, `cmmd_mg`, `tcga_kirc_ct`): `Balanced Accuracy >= 75.0%`, `Macro-F1 >= 72.0%`, `AUROC >= 75.0%`.
+2. **Best-Model Promotion Rule:**
+   - Save `panorgan_4_1_best.pt` only when **Validation Macro-F1** improves **and** no head suffers class collapse (`min(Sens, Spec) >= 50.0%`).
+   - **Training Balance Defaults:** `EPOCHS = 8` (cosine annealing + 8% warmup), Differential LR (`omni_stem: 1.0e-5`, `backbone: 1.5e-5`, `heads: 1.5e-4`), and **Head Loss Weights (`0.1 / 0.15 / 0.2`)** (`0.1` for strong heads, `0.15` for medium heads, `0.2` for hard/low-contrast heads).
+3. **Mandatory Percentage (`%`) Scorecard Format:**
+   - Every future evaluation report must display a per-head percentage table showing:
+     - `Accuracy (%)`, `Balanced Acc (%)`, `Macro-F1 (%)`, `AUROC (%)`, `Sensitivity (%)`, `Specificity (%)`, `Calibration (%) = (1 - ECE) * 100`, and `Status (PASS / INVALID)`.
+   - Also report **Overall Weighted Accuracy (%)**, **Mean Head Macro-F1 (%)**, and **Heads Passed (`X / 8`)**.

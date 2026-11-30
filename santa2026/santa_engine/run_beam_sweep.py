@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Md Shoaib Khan. All Rights Reserved.
+# Proprietary and Confidential — See /LICENSE for terms.
 """Fast 10-Core Full-Dataset Sweep: Beam-LNS v2 (1/2/3-Target Deep Ruin) + SuperWalk Scheduler Rescue."""
 
 from __future__ import annotations

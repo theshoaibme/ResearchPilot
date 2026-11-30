@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Md Shoaib Khan. All Rights Reserved.
+// Proprietary and Confidential — See /LICENSE for terms.
 // Warm-started 10-thread Tabu / Parallel-Tempering Register Pressure Minimizer for scored_0774
 // Starts directly from the exact 263-unique-value DAG of santa_best.csv (peak = 49, 1 reg over 48!)
 // and searches coupled topological relocations + alternative derivations across all 266 values.

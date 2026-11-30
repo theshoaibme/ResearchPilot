@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Md Shoaib Khan. All Rights Reserved.
+// Proprietary and Confidential — See /LICENSE for terms.
 // SUPERWALK: Next-Horizon Algebraic Hypergraph & Register-Schedule Engine for Santa 2026
 // Key Algorithmic Advances beyond HyperWalk:
 //   1. Coupled Re-Derive + Topological Relocate + Peak-Buster 48-Register Scheduler
@@ -2205,13 +2207,32 @@ int main(int argc, char** argv) {
             double per = secs / (double)ss.size();
             for (const auto& sv : ss) {
                 if ((int)sv.size() + (int)p.start.size() >= SuperWalk::MV - 8) continue;
-                E->loadSet(sv);
-                if (!E->closureOK(-1)) continue;
-                E->pruneAll(-1);
-                E->onState(32, 200000);
-                if (E->cost() >= E->best) E->seedBasin = E->curSet();
-                else E->seedBasin.clear();
-                E->run(per, T_init, max(cap, max(0, E->cost() - E->best) + 2), rbFrac, pairFrac, crossEvery);
+                auto Esub = make_unique<SuperWalk>(p, pseed ^ (u64)sv.size() * 0x9e3779b97f4a7c15ULL);
+                Esub->loadSet(sv);
+                if (!Esub->closureOK(-1)) continue;
+                Esub->pruneAll(-1);
+                vector<array<int, 4>> initOut;
+                if (Esub->schedule(initOut, 24, 150000, true)) {
+                    Esub->best = (int)initOut.size();
+                    Esub->bestProg = initOut;
+                    Esub->bestSet = Esub->orderedSet();
+                } else {
+                    Esub->best = Esub->cost() + 8;
+                    Esub->bestSet = Esub->curSet();
+                }
+                Esub->minCostSet = Esub->curSet();
+                Esub->minCostSeen = Esub->cost();
+                Esub->run(per, T_init, cap, rbFrac, pairFrac, 0);
+                if (Esub->minCostSeen < E->minCostSeen && !Esub->minCostSet.empty()) {
+                    E->minCostSeen = Esub->minCostSeen;
+                    E->minCostSet = Esub->minCostSet;
+                }
+                if (!Esub->bestProg.empty() && (int)Esub->bestProg.size() < E->best && verifyProgExact(p, Esub->bestProg)) {
+                    E->best = (int)Esub->bestProg.size();
+                    E->bestProg = Esub->bestProg;
+                    E->bestSet = Esub->bestSet;
+                }
+                E->variants.push_back(Esub->bestSet);
             }
         } else {
             E->loadSet(S);

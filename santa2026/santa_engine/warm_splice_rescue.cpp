@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Md Shoaib Khan. All Rights Reserved.
+// Proprietary and Confidential — See /LICENSE for terms.
 // WARM_SPLICE_RESCUE: Splices newly discovered smaller value sets (|S_new| < |P.prog|) directly into
 // P.prog's working 48-register topological order (preserving 95%+ of the clash-free schedule!) and runs
 // 10-thread 250M-iteration Coupled Re-Derive + Overflow-Window Relocation to hit 0 register spills!

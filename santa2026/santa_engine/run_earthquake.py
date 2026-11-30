@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Md Shoaib Khan. All Rights Reserved.
+# Proprietary and Confidential — See /LICENSE for terms.
 """10-Core Earthquake-MILP-SuperWalk Pipeline: Destroys frozen hubs to create fresh +0..+5 competitive lineages,
 recombines them via Exact HiGHS Steiner MILP, and collapses them via SuperWalk."""
 

@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Md Shoaib Khan. All Rights Reserved.
+# Proprietary and Confidential — See /LICENSE for terms.
 """Targeted Outlier & Sweet-Spot Assault (50-190 instr, Wide/30-52 bit puzzles where 80% of recoverable steps hide).
 
 1. Ranks all puzzles by peer-group excess instructions/target within (wide_flag, bit_bucket).

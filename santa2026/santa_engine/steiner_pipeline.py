@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Md Shoaib Khan. All Rights Reserved.
+# Proprietary and Confidential — See /LICENSE for terms.
 """10-Core Steiner Beam-MILP-SuperWalk Pipeline for Santa 2026.
 
 Stage 1: C++20 Deep Backward-Beam Cone Ruin + Coupled 2-Target Top-K Cone Search + Multi-Cone Harvester

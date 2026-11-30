@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Md Shoaib Khan. All Rights Reserved.
+# Proprietary and Confidential — See /LICENSE for terms.
 """High-temperature deep HyperWalk sweep on [80, 210) puzzles to break 127,240."""
 
 from __future__ import annotations

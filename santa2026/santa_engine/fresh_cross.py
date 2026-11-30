@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Md Shoaib Khan. All Rights Reserved.
+# Proprietary and Confidential — See /LICENSE for terms.
 """Generate fresh high-width Rudolph lineages on top bottleneck puzzles, then MILP + HyperWalk."""
 
 from __future__ import annotations

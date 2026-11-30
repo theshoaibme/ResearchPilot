@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Md Shoaib Khan. All Rights Reserved.
+# Proprietary and Confidential — See /LICENSE for terms.
 """10-Core SuperWalk Sweep & Atomic Validator for Santa 2026."""
 
 from __future__ import annotations

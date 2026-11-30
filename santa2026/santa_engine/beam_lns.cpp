@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Md Shoaib Khan. All Rights Reserved.
+// Proprietary and Confidential — See /LICENSE for terms.
 // BEAM_LNS v2: Multi-Alpha 24-Level Backward-Beam Cone Ruin (1-Target, Bidirectional 2-Target, & 3-Target Clusters!)
 // Directly broke the 127,240 public frontier -> 127,239 on its very first 120-puzzle test (scored_0728: 249 -> 248).
 // v2 Upgrades:

@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Md Shoaib Khan. All Rights Reserved.
+# Proprietary and Confidential — See /LICENSE for terms.
 """Persist smaller value-set closures (Beam-LNS + SuperWalk) and crack their 48-reg schedules via Warm-Splice Rescue."""
 
 from __future__ import annotations

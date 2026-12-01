@@ -2,7 +2,7 @@
 
 # Engineering Standards and Design Challenges
 
-This chapter examines the engineering standards, societal and ethical responsibilities, financial analysis, and complex engineering problem attributes governing **PanOrgan**. Following the system architecture and evaluation framework established in Chapters 3 and 4 (Pages [__]–[__]), it specifies the software, hardware, and data-communication standards adopted during development, evaluates alternatives, compares academic versus scaled cloud deployment budgets, and maps PanOrgan to Washington Accord / BAETE Complex Engineering Problem (`EP`), Knowledge Profile (`K`), Engineering Activity (`EA`), and Program Outcome (`PO`) criteria.
+This chapter examines the engineering standards, societal and ethical responsibilities, financial analysis, and complex engineering problem attributes governing **PanOrgan**. Following the system architecture and evaluation framework established in Chapters 3 and 4, it specifies the software, hardware, and data-communication standards adopted during development, evaluates alternatives, compares academic versus scaled cloud deployment budgets, and maps PanOrgan to Washington Accord / BAETE Complex Engineering Problem (`EP`), Knowledge Profile (`K`), Engineering Activity (`EA`), and Program Outcome (`PO`) criteria.
 
 ## 5.1 Compliance with the Standards
 
@@ -49,7 +49,7 @@ PanOrgan is designed for long-term academic and engineering sustainability. All 
 
 ## 5.3 Project Management and Financial Analysis
 
-The project was managed across six structured phases over 16 weeks (Section 3.3, Page [__]), relying on open-source software and academic/free-tier cloud compute to keep direct expenditure minimal. Table 5.1 compares the actual academic development budget (**Option A**) against an estimated scaled cloud/hospital pilot deployment budget (**Option B**) in Bangladeshi Taka (`BDT`).
+The project was managed across six structured phases over 16 weeks (Section 3.3), relying on open-source software and academic/free-tier cloud compute to keep direct expenditure minimal. Table 5.1 compares the actual academic development budget (**Option A**) against an estimated scaled cloud/hospital pilot deployment budget (**Option B**) in Bangladeshi Taka (`BDT`).
 
 **Table 5.1: Budget Required: Option A (Academic Development) and Option B (Scaled Pilot Deployment).**
 
@@ -100,7 +100,7 @@ Table 5.2 maps PanOrgan to the seven Washington Accord Complex Engineering Probl
 * **K3 (Engineering Fundamentals):** Deterministic Parquet data pipelines, `patient_id` graph/set disjointness verification, and hardware-adaptive `AMP` memory management.
 * **K4 (Specialist Knowledge):** Deep multimodal representation learning (`OmniModalityStem`, `OntologyPromptEncoder`, sparse `MoE`, `MixUp`, and `DiceFocalBoundaryLoss`).
 * **K5 (Engineering Design):** End-to-end modular system design uniting local `MPS` and cloud `CUDA` execution with atomic checkpoint recovery.
-* **K8 (Research Literature):** Critical synthesis of medical segmentation, vision-language foundation models, and conformal prediction literature (Chapter 2, Pages [__]–[__]).
+* **K8 (Research Literature):** Critical synthesis of medical segmentation, vision-language foundation models, and conformal prediction literature (Chapter 2).
 
 ### 5.4.2 Engineering Activities
 
@@ -140,4 +140,4 @@ Table 5.5 traces Program Outcomes (`PO1–PO12`) and Course Outcomes (`CO`) to c
 
 ## 5.6 Summary
 
-This chapter evaluated PanOrgan against formal software, hardware, and communication standards (`ISO/IEC 25010`, `ISO/IEC 12207`, `IEC 62368-1`, and `HTTPS/TLS`), analyzed its societal, ethical, and environmental footprint, compared its `BDT 10,000` academic budget against a scaled pilot budget, and documented full traceability across Washington Accord `EP`, `K`, `EA`, and `PO` criteria. Chapter 6 (Page [__]) concludes the thesis by summarizing overall contributions, acknowledging key limitations, and outlining future research directions.
+This chapter evaluated PanOrgan against formal software, hardware, and communication standards (`ISO/IEC 25010`, `ISO/IEC 12207`, `IEC 62368-1`, and `HTTPS/TLS`), analyzed its societal, ethical, and environmental footprint, compared its `BDT 10,000` academic budget against a scaled pilot budget, and documented full traceability across Washington Accord `EP`, `K`, `EA`, and `PO` criteria. Chapter 6 concludes the thesis by summarizing overall contributions, acknowledging key limitations, and outlining future research directions.

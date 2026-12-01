@@ -2,7 +2,7 @@
 
 # Design and Methodology
 
-This chapter presents the complete engineering design, dataset preparation pipeline, neural architecture, training curriculum, and evaluation methodology for **PanOrgan**. Following the research gaps identified in Chapter 2 (Pages [__]–[__]), it details how heterogeneous medical scans across four radiological modalities (`MRI`, `CT`, `CXR`, and `US`) and six clinical cohorts are harmonized under strict patient-level isolation, processed by a prompt-conditioned sparse Mixture-of-Experts (`MoE`) network, and paired with post-hoc uncertainty calibration and missing-data stress testing.
+This chapter presents the complete engineering design, dataset preparation pipeline, neural architecture, training curriculum, and evaluation methodology for **PanOrgan**. Following the research gaps identified in Chapter 2, it details how heterogeneous medical scans across four radiological modalities (`MRI`, `CT`, `CXR`, and `US`) and six clinical cohorts are harmonized under strict patient-level isolation, processed by a prompt-conditioned sparse Mixture-of-Experts (`MoE`) network, and paired with post-hoc uncertainty calibration and missing-data stress testing.
 
 ## 3.1 Methodology
 
@@ -10,11 +10,11 @@ This chapter presents the complete engineering design, dataset preparation pipel
 
 PanOrgan is designed as an end-to-end, multi-modal, multi-task medical imaging system capable of performing joint anatomical segmentation and diagnostic classification within a single shared neural backbone. Rather than training isolated single-organ networks, our methodology unifies four distinct imaging physics domains (`MRI`, `CT`, `CXR`, and `US`) into a standardized tensor representation, conditions internal feature extraction on structured clinical task prompts, and enforces finite-sample statistical reliability through post-hoc calibration and Modality-Conditional Conformal Prediction (`MC2`).
 
-To ensure experimental rigor and zero data contamination, every stage of the pipeline separates patient-grouped data partitioning from training-time balancing and model optimization. All software components are built in Python using PyTorch, `timm`, and Hugging Face `datasets` / `huggingface_hub` for reproducible local (`MPS`) and cloud (`CUDA` GPU) execution (hardware specifications on Page [__]).
+To ensure experimental rigor and zero data contamination, every stage of the pipeline separates patient-grouped data partitioning from training-time balancing and model optimization. All software components are built in Python using PyTorch, `timm`, and Hugging Face `datasets` / `huggingface_hub` for reproducible local (`MPS`) and cloud (`CUDA` GPU) execution (hardware specifications in Table 3.1).
 
 ### 3.1.2 Proposed Methodology
 
-The overall research workflow of PanOrgan proceeds through six sequential phases, illustrated conceptually in **Figure 3.1** (Page [__]):
+The overall research workflow of PanOrgan proceeds through six sequential phases, illustrated conceptually in **Figure 3.1**:
 
 1. **Multi-Cohort Ingestion and Patient-Grouped Splitting:** Raw medical scans and ground-truth annotations from six clinical cohorts (`tcga_lgg`, `prostatex_mri`, `pulmonology_cxr`, `nih_cxr14`, `tcga_kirc_ct`, and `ultrasound_nerve`) are indexed into a unified master manifest. All `10,994` original scans across `3,079` unique patients are partitioned strictly by `patient_id` into training, validation, and held-out test splits, guaranteeing zero patient overlap (`leakage_count = 0`).
 2. **Training-Only Deterministic Balancing and Harmonization:** Severe class and cohort skew is mitigated by applying deterministic `1:1` cohort and class balancing exclusively to the training partition (`18,462` balanced training rows), while keeping the validation (`1,716` rows) and test (`1,694` rows) partitions completely untouched to reflect realistic clinical distributions.
@@ -23,7 +23,7 @@ The overall research workflow of PanOrgan proceeds through six sequential phases
 5. **Joint Multi-Task Fine-Tuning with `MixUp`:** The pretrained backbone, adapted with Low-Rank Adaptation (`LoRA`) and sparse `MoE` routing conditioned on `OntologyPromptEncoder`, jointly optimizes dense pixel segmentation (`DiceFocalBoundaryLoss`) and diagnostic classification (augmented with `MixUp` at $\alpha = 0.2, p = 0.25$ on classification-only batches) while tracking validation loss (`val_loss`), Dice, Macro-F1, and accuracy per epoch.
 6. **Post-Hoc Calibration, `MC2` Conformal Abstention, and `MNAR` Stress Testing:** On the frozen model, scalar Temperature Scaling is fitted on validation logits, Modality-Conditional Conformal Prediction (`MC2` at $\alpha = 0.10$) constructs per-modality prediction sets with abstention flags, and `MNAR` slice-truncation tests (`0% -> 20% -> 40%`) quantify robustness under partial input loss.
 
-*(Placeholder: **Figure 3.1: End-to-End PanOrgan Research and Training Workflow** (insert architecture/pipeline diagram on Page [__]).)*
+*(Placeholder: **Figure 3.1: End-to-End PanOrgan Research and Training Workflow** (insert architecture/pipeline diagram).)*
 
 ### 3.1.3 Requirements Analysis and Design Specification
 
@@ -84,7 +84,7 @@ During supervised fine-tuning, standard geometric and photometric augmentations 
 
 ### 3.2.3 PanOrgan Neural Architecture
 
-The PanOrgan model architecture (**Figure 3.2**, Page [__]) integrates five modular components into a unified PyTorch network:
+The PanOrgan model architecture (**Figure 3.2**) integrates five modular components into a unified PyTorch network:
 
 1. **`OmniModalityStem`:** Projects heterogeneous `1`-slice (`CXR`, `US`) and `5`-slice (`MRI`, `CT`) inputs alongside `10`-dimensional acquisition metadata (`meta_input_dim = 10`) into a harmonized spatial feature tensor.
 2. **`ConvNeXt` Backbone with `LoRA`:** Uses `convnext_small.fb_in22k_ft_in1k_384` (`embed_dim = 384`) as the shared visual encoder, augmented with Low-Rank Adaptation (`LoRA`, `rank = 8`, `alpha = 16.0`, `dropout = 0.25`) and gradient checkpointing to adapt high-level visual filters efficiently without catastrophic forgetting.
@@ -92,7 +92,7 @@ The PanOrgan model architecture (**Figure 3.2**, Page [__]) integrates five modu
 4. **Sparse Mixture-of-Experts (`MoE`) Layer:** Routes conditioned feature tokens through `4` specialized expert sub-networks using `top-2` gating (`moe_top_k = 2`) with an auxiliary load-balancing loss weight of `0.02`. Sparse routing lets different modalities share common edge and texture primitives while dedicating specialized experts to modality-specific features such as ultrasound speckle or CT Hounsfield gradients.
 5. **Dual Task Heads:** A multi-scale segmentation decoder produces dense `256 x 256` pixel masks, while a pooled diagnostic classification head outputs `multiclass_logits` (or multi-label logits for `nih_cxr14`).
 
-*(Placeholder: **Figure 3.2: PanOrgan Multimodal `MoE` Architecture Diagram** (insert detailed block diagram showing `OmniModalityStem`, `ConvNeXt + LoRA`, `OntologyPromptEncoder`, `4`-Expert `MoE`, and Dual Heads on Page [__]).)*
+*(Placeholder: **Figure 3.2: PanOrgan Multimodal `MoE` Architecture Diagram** (insert detailed block diagram showing `OmniModalityStem`, `ConvNeXt + LoRA`, `OntologyPromptEncoder`, `4`-Expert `MoE`, and Dual Heads).)*
 
 **Table 3.3: Key Architectural Hyperparameters of PanOrgan.**
 
@@ -129,9 +129,9 @@ Because raw softmax outputs from deep networks tend to be overconfident, our eva
 
 ## 3.3 Project Plan
 
-The development of PanOrgan was organized into six sequential work packages spanning problem scoping, patient-grouped data engineering, multi-stage model training, cloud acceleration, uncertainty verification, and thesis documentation (**Figure 3.3**, Page [__]). Table 3.4 outlines the planned milestones and deliverables across each phase.
+The development of PanOrgan was organized into six sequential work packages spanning problem scoping, patient-grouped data engineering, multi-stage model training, cloud acceleration, uncertainty verification, and thesis documentation (**Figure 3.3**). Table 3.4 outlines the planned milestones and deliverables across each phase.
 
-*(Placeholder: **Figure 3.3: Project Execution Gantt Chart** (insert project timeline diagram on Page [__]).)*
+*(Placeholder: **Figure 3.3: Project Execution Gantt Chart** (insert project timeline diagram).)*
 
 **Table 3.4: PanOrgan Project Plan and Milestone Schedule.**
 
@@ -146,16 +146,15 @@ The development of PanOrgan was organized into six sequential work packages span
 
 ## 3.4 Task Allocation
 
-To maintain clear accountability across engineering, experimentation, and academic reporting, project responsibilities were divided across core functional roles as summarized in Table 3.5. *(Individual team member names and student IDs to be inserted prior to final submission, Page [__].)*
+To maintain clear accountability across engineering, experimentation, and academic reporting, project responsibilities were divided between the two team members as summarized in Table 3.5.
 
-**Table 3.5: Functional Task Allocation Matrix.**
+**Table 3.5: Task Allocation Between Team Members.**
 
-| Role / Member Slot | Primary Responsibilities | Key Artifacts Owned |
-| :--- | :--- | :--- |
-| **[Member 1: Lead ML Architect]** | `OmniModalityStem`, `OntologyPromptEncoder`, sparse `MoE` routing, `DiceFocalBoundaryLoss`, training loop | Model modules, `v3_panorgan.yaml`, training scripts |
-| **[Member 2: Data & Cloud Engineer]** | Multi-cohort ingestion, `patient_id` leakage auditing, `1:1` train balancing, Hugging Face & Colab/Kaggle GPU pipeline | Parquet manifests, HF dataset repo, cloud `.ipynb` |
-| **[Member 3: Calibration & Evaluation Lead]** | Temperature Scaling, `MC2` conformal quantiles, `1,000`-bootstrap CI, `MNAR` stress testing, result visualizations | Evaluation pipeline, thesis JSON reports, figures |
-| **[Member 4: Documentation & QA Lead]** | Literature synthesis, reference management, `Chapter 1–6` drafting, formatting & consistency verification | FYDP report chapters, tables, defense slides |
+| Student | Responsibility | Contribution | Evidence |
+| :--- | :--- | :--- | :---: |
+| **MD. Shoaib Khan (`0242310005101484`)** | Architecture, Data Pipeline & Calibration | Implemented `OmniModalityStem`, `OntologyPromptEncoder`, sparse `MoE` routing, `DiceFocalBoundaryLoss`, `patient_id` zero-leakage Parquet sharding, `MC2` conformal calibration, and `MNAR` stress tests | Ch. 3–4 |
+| **Asmita Rahman (`0242310005101412`)** | Cloud Execution, Training & Analysis | Managed Kaggle/Colab GPU fine-tuning runs, `MixUp` and Temperature Scaling evaluation, literature synthesis, and comparative cohort analysis | Ch. 2–4 |
+| **Both** | Documentation, Standards & Defense | Co-authored Chapters 1–6, verified `55` IEEE references, mapped Washington Accord `EP/K/EA/PO` matrices, and prepared defense presentation | Ch. 1–6 |
 
 ## 3.5 Risk, Challenges and Mitigation
 
@@ -174,4 +173,4 @@ Developing a unified multi-organ medical imaging system involves substantial tec
 
 ## 3.6 Summary
 
-This chapter detailed the complete design and methodology of PanOrgan. It specified the functional and non-functional system requirements, documented the patient-isolated six-cohort dataset (`10,994` original scans across `3,079` patients, balanced strictly in training to `18,462` rows), and explained the unified `OmniModalityStem`, `OntologyPromptEncoder`, `ConvNeXt + LoRA`, sparse `MoE`, and dual-head architecture. It also defined the multi-stage SSL and `MixUp` training curriculum, the post-hoc Temperature Scaling, `MC2` conformal abstention, and `MNAR` stress-testing protocols, as well as the project plan, task allocation, and risk mitigations. Chapter 4 (Page [__]) presents the concrete implementation details, training progression, and experimental results obtained using this methodology.
+This chapter detailed the complete design and methodology of PanOrgan. It specified the functional and non-functional system requirements, documented the patient-isolated six-cohort dataset (`10,994` original scans across `3,079` patients, balanced strictly in training to `18,462` rows), and explained the unified `OmniModalityStem`, `OntologyPromptEncoder`, `ConvNeXt + LoRA`, sparse `MoE`, and dual-head architecture. It also defined the multi-stage SSL and `MixUp` training curriculum, the post-hoc Temperature Scaling, `MC2` conformal abstention, and `MNAR` stress-testing protocols, as well as the project plan, task allocation, and risk mitigations. Chapter 4 presents the concrete implementation details, training progression, and experimental results obtained using this methodology.

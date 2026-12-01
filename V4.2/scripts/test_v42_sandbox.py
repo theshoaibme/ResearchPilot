@@ -55,7 +55,7 @@ def main() -> None:
         seed_everything(42, True)
 
         # 3. Manifest Zero-Leakage & 1:1 Balance Audit
-        df = pd.read_parquet(DS_DIR / "master_manifest_v4_1.parquet")
+        df = pd.read_parquet(DS_DIR / "master_manifest.parquet")
         for ds, g in df.groupby("dataset"):
             tr_p = set(g[g["split"] == "train"]["patient_id"].astype(str))
             va_p = set(g[g["split"] == "val"]["patient_id"].astype(str))

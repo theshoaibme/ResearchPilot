@@ -70,7 +70,7 @@ Addressing these ten objectives produces a transparent, reproducible multimodal 
 
 ## 1.4 Methodology
 
-Our methodology treats multi-organ screening as a single unified engineering pipeline rather than a loose collection of per-dataset scripts. Every scan from every cohort passes through standardized sharding, leak-checked patient splitting, shared spatial-prompt encoding, multi-task loss computation, and post-hoc statistical calibration (illustrated in the workflow diagram in Chapter 3,,.
+Our methodology treats multi-organ screening as a single unified engineering pipeline rather than a loose collection of per-dataset scripts. Every scan from every cohort passes through standardized sharding, leak-checked patient splitting, shared spatial-prompt encoding, multi-task loss computation, and post-hoc statistical calibration (illustrated in the workflow diagram in Chapter 3).
 
 **Dataset Collection and Cohort Composition**
 
@@ -100,7 +100,7 @@ PanOrgan is implemented in PyTorch around four connected modules (detailed in Ch
 
 **Training Curriculum and Hardware Adaptation**
 
-Optimization runs in three stages using `AdamW`, cosine learning-rate decay, gradient norm clipping (`1.0`), and `BalancedModalityBatchSampler` batching: (i) self-supervised masked anatomical reconstruction across labeled and unlabeled cohorts, (ii) joint supervised segmentation (`DiceFocalBoundaryLoss`) and classification (class-weighted cross-entropy with `0.05` label smoothing), and (iii) `MixUp` fine-tuning ($\alpha = 0.2, p = 0.25$ on classification-only batches) on the balanced six-cohort shards. The training notebook (`PanOrgan` fine-tune pipeline, Chapter 4, detects Apple Silicon `MPS`, NVIDIA `CUDA`, or `CPU` hardware at startup and saves checkpoints atomically after validation improvements.
+Optimization runs in three stages using `AdamW`, cosine learning-rate decay, gradient norm clipping (`1.0`), and `BalancedModalityBatchSampler` batching: (i) self-supervised masked anatomical reconstruction across labeled and unlabeled cohorts, (ii) joint supervised segmentation (`DiceFocalBoundaryLoss`) and classification (class-weighted cross-entropy with `0.05` label smoothing), and (iii) `MixUp` fine-tuning ($\alpha = 0.2, p = 0.25$ on classification-only batches) on the balanced six-cohort shards. The training notebook (`PanOrgan` fine-tune pipeline, Chapter 4) detects Apple Silicon `MPS`, NVIDIA `CUDA`, or `CPU` hardware at startup and saves checkpoints atomically after validation improvements.
 
 **Validation and Leakage Control**
 

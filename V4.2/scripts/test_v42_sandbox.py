@@ -105,6 +105,7 @@ def main() -> None:
             batch["meta_vec"].to(dev),
             batch["is_3d"].to(dev),
             prompts=batch["prompt"],
+            return_features=True,
         )
         emb = pool_multiscale(out)
         head_logits = {hn: h(emb) for hn, h in heads.items()}

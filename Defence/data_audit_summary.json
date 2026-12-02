@@ -1,0 +1,60 @@
+{
+  "raw_total_rows": 20175,
+  "clean_total_rows": 5120,
+  "split_ratios_pct": {
+    "train": 70.0,
+    "val": 15.0,
+    "test": 15.0
+  },
+  "excluded_datasets": [
+    "nih_cxr14",
+    "prostatex_mri",
+    "tcga_kirc_ct"
+  ],
+  "bad_black_or_lowfg_removed_count": 48,
+  "splits": {
+    "train": 3584,
+    "val": 768,
+    "test": 768
+  },
+  "train_label_counts": {
+    "0": 896,
+    "1": 896,
+    "2": 896,
+    "3": 896
+  },
+  "val_label_counts": {
+    "0": 192,
+    "1": 192,
+    "2": 192,
+    "3": 192
+  },
+  "test_label_counts": {
+    "0": 192,
+    "1": 192,
+    "2": 192,
+    "3": 192
+  },
+  "train_by_dataset": {
+    "pulmonology_cxr_ext": 999,
+    "pulmonology_cxr": 977,
+    "busi": 341,
+    "cmmd_mg": 310,
+    "kidney_ct_abn": 310,
+    "tcga_lgg": 308,
+    "ultrasound_nerve": 308,
+    "cbis_ddsm": 31
+  },
+  "modalities": [
+    "CT",
+    "CXR",
+    "MG",
+    "MRI",
+    "US"
+  ],
+  "patient_leakage": {
+    "tr_va": 0,
+    "tr_te": 0,
+    "va_te": 0
+  }
+}

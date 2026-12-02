@@ -1,0 +1,13 @@
+---
+description: Mandatory FYDP Defence & Report ruleset (PanOrgan 3.1 ground truth, zero version labels in report)
+globs:
+alwaysApply: true
+---
+
+# FYDP Defence & Report Rules (Cursor)
+
+All agents must read and strictly follow `Defence/RULES.md` whenever working on FYDP report writing, defense slides, or viva preparation:
+
+1. **Ground Truth Lock:** Use ONLY verified facts, cohorts (`8` cohorts, `11,735` samples, `3,777` patients, `leakage_count = 0`), and metrics (`AUROC = 0.9593`, `Accuracy = 85.57%`, `Macro-F1 = 0.8814`, `Overall Dice = 0.8465`, `MC2 Coverage = 92.51%`) from `V3/reports/PanOrgan_3.1_Report.md` and `V3/README.md`. Never mix in `3.2`, `4.0`, `4.1`, or `4.2` data.
+2. **Never Show Version Numbers in the FYDP Report:** Never write `3.1`, `V3.1`, `Version 3`, `Release 3`, `4.1`, `4.2`, etc. in the FYDP report. Always refer to the system simply as **PanOrgan**.
+3. **Preserve Document Formatting:** Never alter `.docx` section breaks, Roman/Arabic page numbering, or unrelated chapters. Only edit chapters explicitly requested by the user.

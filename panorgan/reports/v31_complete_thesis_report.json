@@ -1,0 +1,221 @@
+{
+  "model": "PanOrganNet_V3.1_5Modal_7SupCohorts",
+  "segmentation": {
+    "busi": {
+      "n_samples": 109,
+      "dice": {
+        "mean": 0.7677005695040475,
+        "ci_low": 0.7165170986568947,
+        "ci_high": 0.8154569171083239
+      },
+      "iou": {
+        "mean": 0.6870698445818747,
+        "ci_low": 0.6339678687583996,
+        "ci_high": 0.7385359056178401
+      },
+      "hd95_mm": {
+        "mean": 37.295869006816034,
+        "ci_low": 27.983591100613307,
+        "ci_high": 48.05178852718635
+      }
+    },
+    "tcga_lgg": {
+      "n_samples": 537,
+      "dice": {
+        "mean": 0.8901180366911986,
+        "ci_low": 0.871393373983626,
+        "ci_high": 0.9087249556978593
+      },
+      "iou": {
+        "mean": 0.8560469050592339,
+        "ci_low": 0.8352760858359681,
+        "ci_high": 0.8752788610670891
+      },
+      "hd95_mm": {
+        "mean": 6.132673088207277,
+        "ci_low": 4.967019639254524,
+        "ci_high": 7.512398093692878
+      }
+    },
+    "pulmonology_cxr": {
+      "n_samples": 334,
+      "dice": {
+        "mean": 0.9664355231965974,
+        "ci_low": 0.9631076666017595,
+        "ci_high": 0.9694600615450935
+      },
+      "iou": {
+        "mean": 0.936559328453931,
+        "ci_low": 0.9308549903128437,
+        "ci_high": 0.9418674855347898
+      },
+      "hd95_mm": {
+        "mean": 8.242115530842566,
+        "ci_low": 6.988407196732468,
+        "ci_high": 9.669710842834501
+      }
+    },
+    "ultrasound_nerve": {
+      "n_samples": 266,
+      "dice": {
+        "mean": 0.6401958575705268,
+        "ci_low": 0.5874529882068159,
+        "ci_high": 0.6896745930436446
+      },
+      "iou": {
+        "mean": 0.6028258250887156,
+        "ci_low": 0.5504579043456345,
+        "ci_high": 0.6524081422068395
+      },
+      "hd95_mm": {
+        "mean": 10.913967485752018,
+        "ci_low": 8.113288532846283,
+        "ci_high": 13.85514085068025
+      }
+    },
+    "overall": {
+      "n_samples": 1246,
+      "dice": {
+        "mean": 0.846512287833498,
+        "ci_low": 0.8294232672371492,
+        "ci_high": 0.8626524863973709
+      },
+      "iou": {
+        "mean": 0.8087883517282859,
+        "ci_low": 0.7913813308620338,
+        "ci_high": 0.82488265742867
+      },
+      "hd95_mm": {
+        "mean": 10.303892766621308,
+        "ci_low": 9.043956383156132,
+        "ci_high": 11.614834709929681
+      }
+    }
+  },
+  "classification_uncalibrated": {
+    "auroc": 0.9590256150062128,
+    "macro_f1": 0.8814497036982152,
+    "accuracy": 0.8557397176181707,
+    "precision_macro": 0.8832469961812826,
+    "recall_sensitivity_macro": 0.8801721098421433,
+    "specificity_macro": 0.9357774789558938,
+    "confusion_matrix": [
+      [
+        723,
+        83,
+        12,
+        1
+      ],
+      [
+        113,
+        487,
+        5,
+        1
+      ],
+      [
+        15,
+        4,
+        105,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        79
+      ]
+    ],
+    "ece": 0.06105418467609484,
+    "brier": 0.24828444905566838,
+    "n_samples": 1629
+  },
+  "classification_calibrated": {
+    "auroc": 0.9592698301876476,
+    "macro_f1": 0.8814497036982152,
+    "accuracy": 0.8557397176181707,
+    "precision_macro": 0.8832469961812826,
+    "recall_sensitivity_macro": 0.8801721098421433,
+    "specificity_macro": 0.9357774789558938,
+    "confusion_matrix": [
+      [
+        723,
+        83,
+        12,
+        1
+      ],
+      [
+        113,
+        487,
+        5,
+        1
+      ],
+      [
+        15,
+        4,
+        105,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        79
+      ]
+    ],
+    "ece": 0.07836656851443577,
+    "brier": 0.24989736775248517,
+    "n_samples": 1629
+  },
+  "optimal_temperature": 1.035387396812439,
+  "mc2_conformal_coverage": {
+    "target_coverage": 0.9,
+    "marginal_coverage": 0.9251074278698588,
+    "avg_set_size": 1.7397176181706568,
+    "abstention_rate": 0.29588704726826276,
+    "per_group": {
+      "busi": {
+        "coverage": 0.9174311926605505,
+        "avg_set_size": 1.128440366972477,
+        "abstention_rate": 0.11009174311926606,
+        "n": 109
+      },
+      "cbis_ddsm": {
+        "coverage": 0.9333333333333333,
+        "avg_set_size": 3.933333333333333,
+        "abstention_rate": 1.0,
+        "n": 15
+      },
+      "nih_cxr14": {
+        "coverage": 1.0,
+        "avg_set_size": 1.0,
+        "abstention_rate": 0.0,
+        "n": 179
+      },
+      "pulmonology_cxr": {
+        "coverage": 0.8772455089820359,
+        "avg_set_size": 1.0,
+        "abstention_rate": 0.0,
+        "n": 334
+      },
+      "tcga_kirc_ct": {
+        "coverage": 0.8518518518518519,
+        "avg_set_size": 3.4074074074074074,
+        "abstention_rate": 1.0,
+        "n": 189
+      },
+      "tcga_lgg": {
+        "coverage": 0.9497206703910615,
+        "avg_set_size": 1.0,
+        "abstention_rate": 0.0,
+        "n": 537
+      },
+      "ultrasound_nerve": {
+        "coverage": 0.9398496240601504,
+        "avg_set_size": 3.601503759398496,
+        "abstention_rate": 1.0,
+        "n": 266
+      }
+    }
+  },
+  "checkpoint_evaluated": "/Volumes/Shoaib/PanOrgan_V3/checkpoints/v31_5modal_mixup/best.pt"
+}

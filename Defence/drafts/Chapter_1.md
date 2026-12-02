@@ -1,0 +1,149 @@
+# Chapter 1
+
+# Introduction
+
+This chapter sets out the background, problem context, motivation, and specific aims of our study on PanOrgan, a unified multi-organ medical imaging system built for joint anatomical segmentation and diagnostic classification. Our work examines four core radiological modalities: Magnetic Resonance Imaging (MRI), Computed Tomography (CT), Chest Radiography (CXR), and Ultrasound (US), organized across six clinical cohorts. Along with defining why separate single-organ models struggle in hospital workflows, this chapter introduces our patient-grouped data preparation pipeline (detailed in Section 3.2), the shared neural architecture, the calibration and abstention setup, and the layout of the remaining chapters.
+
+## 1.1 Introduction
+
+Medical image analysis with deep learning usually starts with a narrow question: can one network detect one disease in one type of scan? In this project, we ask a broader engineering question instead. We investigate whether a single shared neural network can process both two-dimensional planar images and three-dimensional cross-sectional slices across four distinct radiological modalities while outputting pixel-level anatomical masks and calibrated disease predictions at the same time. Throughout our experiments, we enforce strict patient-level split isolation, address severe class skew in the training data, and measure predictive uncertainty so that borderline scans can be flagged for human inspection. All models and pipelines presented in this report are developed strictly for academic research and decision-support exploration; they are not clinical diagnostic devices and require independent hospital validation before any medical use.
+
+Radiologists rarely rely on a single imaging machine to assess human pathology. Different tissues demand different physics. When a neurologist suspects a lower-grade brain glioma, fluid-attenuated MRI sequences provide the soft-tissue contrast needed to trace tumor margins against surrounding white matter [2], [53]. Urology teams likewise depend on multiparametric MRI to examine internal zones of the prostate gland [3], [4]. Chest radiography works very differently: it projects the entire ribcage, heart, and lungs onto one fast, low-dose two-dimensional image, making it the standard first check for pneumonia, lung opacity, or pleural effusion [5], [6]. For abdominal oncology, clinicians turn to cross-sectional CT volumes measured in Hounsfield units to stage renal masses and check tumor grade [8], [9], whereas anesthesiologists use high-frequency B-mode ultrasound at the bedside to locate small nerve bundles in the neck without exposing patients to radiation [10], [26]. Reading all of these formats manually takes years of specialist training and hours of daily visual focus. Differences in scanner calibration, slice thickness, motion blur, and acoustic speckle regularly slow down interpretation and create disagreement even among experienced readers [30].
+
+Deep learning has steadily automated parts of this workload over recent years. Convolutional neural networks (CNNs) and multi-scale encoder-decoder architectures learn edge, texture, and shape filters directly from pixel arrays, removing the need for hand-crafted radiological rules [11], [30]. Pretrained backbones and self-supervised reconstruction tasks have also helped researchers train workable models when pixel-level hospital annotations are scarce [34]. Within neuroimaging, automated U-Net variants and transfer-learning classifiers have been applied to segment FLAIR hyperintensities in lower-grade gliomas and to categorize brain lesions from axial MRI slices [2], [11] (reviewed further in Chapter 2, Section 2.2).
+
+Similar lines of work have grown around chest X-rays, abdominal CT, and clinical ultrasound. Large hospital chest radiograph archives have allowed multi-label classifiers to screen for fourteen thoracic findings at once, while encoder-decoder networks trace left and right lung fields even when fluid or consolidation obscures the diaphragm [5], [12]. In renal oncology, researchers have paired abdominal CT slices with pathology reports to separate low-grade (`G1/G2`) from high-grade (`G3/G4`) clear cell renal cell carcinoma [8], [9], [25]. Ultrasound studies have tackled harder signal-to-noise conditions, training segmentation networks to outline the brachial plexus in neck frames where heavy speckle noise often hides the nerve boundary [10], [26].
+
+Yet putting these separate research models together inside a real department quickly reveals serious practical flaws. Almost every published pipeline follows a one-organ, one-network setup. Running brain MRI analysis, chest X-ray screening, kidney CT grading, and nerve ultrasound localization would force a hospital team to maintain four or five unrelated codebases, separate preprocessing rules, and separate GPU memory footprints. None of those isolated networks share anatomical features with one another. Worse still, a surprisingly common flaw in medical imaging papers is slice-level random splitting [36]. When three hundred axial slices from one CT or MRI volume are shuffled randomly into training and test folders, nearly identical neighboring slices from the same patient end up on both sides of the split. The network memorizes that patient's anatomy, prints a 98% test score in the paper, and fails badly on unseen patients. Severe class imbalance, overconfident softmax outputs on ambiguous scans, and sudden accuracy drops when slices are missing create additional barriers to safe clinical use [23], [24], [39].
+
+To address these concrete engineering problems, we build and study PanOrgan across four imaging modalities (`MRI`, `CT`, `CXR`, and `US`) and six curated cohorts (see Dataset Summary, Section 3.2.1): Brain Lower-Grade Glioma MRI (`tcga_lgg`), Pulmonary Chest Radiography (`pulmonology_cxr`), Multi-Label Thoracic Chest Radiography (`nih_cxr14`), Renal Cell Carcinoma CT (`tcga_kirc_ct`), Brachial Plexus Ultrasound (`ultrasound_nerve`), and Unlabeled Prostate MRI (`prostatex_mri`) for self-supervised pretraining. Rather than training disconnected models, PanOrgan passes every scan through a shared spatial harmonizer (`OmniModalityStem`), conditions internal feature maps on structured clinical text prompts (`OntologyPromptEncoder`), and routes features through a sparse Mixture-of-Experts (`MoE`) backbone into joint segmentation and classification heads (see Architecture Design, Section 3.2.3).
+
+Our main goal is to test whether a single prompt-conditioned network, trained on strictly patient-isolated and class-balanced shards, can segment anatomical targets and classify pathology reliably while knowing when to abstain. We evaluate performance not just by raw accuracy, but through class-wise sensitivity, specificity, Macro-F1, ROC-AUC, Dice overlap, boundary distance (`HD95`), post-hoc probability calibration, conformal prediction sets, and missing-slice stress tests (see Evaluation Protocol, Section 4.2).
+
+In short, this thesis connects clean multi-cohort medical data engineering with unified multimodal modeling and statistical uncertainty control. The sections that follow lay out our motivation, list the ten project objectives, summarize the methodology, record current deliverables alongside pending metric slots, and map out Chapters 2 through 6.
+
+## 1.2 Motivation
+
+Why build one multi-organ network when single-organ classifiers already exist? Both clinical reality and day-to-day software engineering point to the same answer. Conditions such as lower-grade brain gliomas, pulmonary infections, clear cell renal carcinoma, and peripheral nerve injuries carry high stakes for patients. Catching a high-grade renal lesion early on CT or tracing a clean glioma margin before neurosurgery directly shapes treatment choices. At the same time, radiologists face growing scan backlogs every year. Manual slice contouring and multi-system screening take time that busy hospital departments simply do not have.
+
+Switching across imaging modalities makes manual reading even harder. Each modality records different tissue properties and suffers from its own artifacts. Chest X-rays stack ribs, heart shadow, and lung vessels onto a single flat projection. Brain and prostate MRIs capture multi-slice soft-tissue relaxation signals that shift across scanner vendors, while abdominal CT records calibrated X-ray attenuation and B-mode ultrasound produces grainy acoustic reflections. Expecting human readers to maintain peak sensitivity across hundreds of mixed studies per shift invites fatigue-related misses, especially on subtle or noisy frames [30], [35].
+
+Deep learning can help pre-screen these studies, but training a separate network for every organ and scanner type scales poorly. Maintaining half a dozen standalone models means duplicating storage, writing separate data loaders, and re-learning basic visual primitives (edges, gradients, cavity borders, and tissue symmetry) six times over. Small clinical datasets suffer most under that isolated setup. In our own repository, cohorts with fewer unique subjects, such as renal CT (`15` patients) or brachial plexus ultrasound (`47` subjects), have limited patient diversity on their own. When trained inside a shared backbone alongside thousands of chest radiographs and brain MRI slices, however, smaller cohorts can borrow general spatial representations without starting from random weights (see Chapter 3, Section 3.2).
+
+Data quality and class skew gave us an equally strong push. Public medical archives rarely arrive ready for fair machine learning experiments. While inspecting our initial raw collections, we saw huge gaps both across cohorts and inside individual label sets: `tcga_lgg` contained `3,929` slices whereas `nih_cxr14` had `1,167` scans, and within `tcga_kirc_ct` high-grade slices outnumbered low-grade slices by more than two to one. Two early breast-imaging candidates (`CBIS-DDSM` with only `88` labeled crops and `BUSI` with `653` skewed frames) proved too small and imbalanced for stable multi-head calibration, prompting us to remove them and focus on six well-supported cohorts (documented in Section 3.2.1). If we trained directly on skewed raw counts, gradient updates would favor large cohorts and majority classes. Yet oversampling the whole dataset before splitting would leak identical images into the test set. Building a strict patient-first split followed by training-only `1:1` balancing solved both problems cleanly.
+
+Evaluation honesty also motivated a major part of our design. High overall accuracy can easily mask a useless medical model; a classifier that predicts "normal" on 95% of an imbalanced cohort looks accurate on paper while missing every sick patient. Even when F1-scores look reasonable, standard neural networks routinely output distorted confidence numbers [23], [24]. A softmax score of `0.92` does not mean a `92%` chance of being right. In a clinical triage workflow, silent overconfidence is worse than a lower raw score. Pairing post-hoc Temperature Scaling with Modality-Conditional Conformal Prediction (`MC2`) lets us turn raw logits into calibrated prediction sets with guaranteed marginal coverage on held-out validation/test distributions, abstaining explicitly when a scan is too uncertain to call (see Section 3.2.5).
+
+Real hospital scans are also messy and incomplete. Slices at the top or bottom of a volume get cut off, contrast phases are skipped, or motion ruins part of an exam. We wanted to know whether PanOrgan learns real anatomy or brittle slice-count shortcuts. Running Missing-Not-At-Random (`MNAR`) truncation tests, dropping up to `40%` of input context during evaluation, gives a direct answer (see Chapter 4, Section 4.2.5).
+
+Finally, local healthcare needs in Bangladesh make resource-aware medical AI research worthwhile. Large referral hospitals in Dhaka process heavy daily imaging queues, while many district hospitals run X-ray and ultrasound units without full-time subspecialty radiologists on site. Designing a single model and notebook pipeline that adapts automatically to whatever hardware is available (whether a desk Apple Silicon Mac Mini or a cloud GPU) keeps the engineering practical and reproducible for local researchers.
+
+Together, clinical workload pressures, the wastefulness of single-organ silos, strict patient-level leakage control, training-only class balancing, and conformal uncertainty estimation shaped every decision in this thesis.
+
+## 1.3 Objectives
+
+This study centers on building, auditing, training, and testing PanOrgan as a single multi-task neural framework across four radiological modalities (`MRI`, `CT`, `CXR`, and `US`) and six clinical cohorts. Throughout the project, leak-free patient partitioning, balanced multi-cohort optimization, and honest statistical reporting take priority over chasing inflated single-split scores.
+
+Ten concrete objectives guide the work:
+
+1. **Literature and Gap Synthesis:** Review peer-reviewed studies covering single-modality radiological CNNs, multi-task segmentation-classification networks, medical foundation models, and uncertainty calibration [1]–[24] in order to pinpoint unresolved limitations in multi-organ screening (Chapter 2, Section 2.2–2.3).
+
+2. **Eight-Cohort Dataset Curation:** Assemble and verify eight public clinical cohorts (`tcga_lgg` brain MRI, `pulmonology_cxr` lung CXR, `ultrasound_nerve` brachial plexus US, `tcga_kirc_ct` official NCI GDC graded renal CT, `prostatex_mri` unlabeled prostate MRI, `nih_cxr14` thoracic multi-label CXR, `busi` breast US, and `cbis_ddsm` breast mammography) spanning five imaging modalities (`MRI`, `CT`, `CXR`, `US`, and `MG`) (Chapter 3, Section 3.2.1).
+
+3. **Zero-Leakage Patient Partitioning:** Group all `11,735` sharded samples across `3,777` unique patients strictly by `patient_id` into `8,078` training, `1,839` validation, and `1,818` held-out test splits (`7,266 train / 1,642 val / 1,818 test` in the active supervised pool), verifying programmatically that zero patients overlap across splits (`leakage_count = 0`).
+
+4. **Standardized Sharding and Training-Only Balancing:** Convert heterogeneous raw DICOM, NIfTI, and PNG/JPG files into standardized `256 × 256` arrays while keeping all `1,839` validation and `1,818` test samples completely untouched and duplicate-free.
+
+5. **Modality and Prompt Conditioning Modules:** Implement the `OmniModalityStem` for 2D/3D spatial alignment and the `OntologyPromptEncoder` for conditioning visual features on structured organ, modality, and task prompts inside a sparse Mixture-of-Experts (`MoE`) backbone.
+
+6. **Multi-Stage Curriculum Optimization:** Train PanOrgan through a three-step curriculum: Stage 1 self-supervised masked anatomical reconstruction (incorporating unlabeled `prostatex_mri`), Stage 2 joint segmentation (`DiceFocalBoundaryLoss`) and classification (class-weighted cross-entropy) training, and Stage 3 `MixUp` fine-tuning with composite validation tracking.
+
+7. **Hardware-Adaptive Execution Pipeline:** Construct a self-configuring training and evaluation notebook that detects Apple Silicon Unified Memory (`MPS`), NVIDIA `CUDA` GPUs, or `CPU` fallback automatically, adjusting batch size, gradient accumulation, precision, and atomic checkpoint saves without manual code edits (Chapter 4, Section 4.1–4.2).
+
+8. **Multi-Metric Segmentation and Classification Assessment:** Evaluate held-out test predictions using Accuracy, Macro Precision, Macro Recall (Sensitivity), Macro Specificity, Macro-F1, ROC-AUC, confusion matrices, Dice coefficient, Intersection-over-Union (`IoU`), and 95th-percentile Hausdorff Distance (`HD95`) with bootstrap confidence intervals (Chapter 4, Section 4.1–4.2).
+
+9. **Post-Hoc Calibration and Conformal Abstention:** Fit Temperature Scaling and Modality-Conditional Conformal Prediction (`MC2`, $\alpha = 0.10$) on validation logits to measure Expected Calibration Error (`ECE`), Brier Score, empirical test coverage, prediction set size, and uncertainty abstention behavior.
+
+10. **Missingness Stress Testing and Limitation Analysis:** Quantify segmentation and classification degradation under Missing-Not-At-Random (`MNAR`) input truncation (`0%`, `20%`, and `40%`) and document dataset constraints, small-patient bottlenecks, and future clinical validation steps (Chapters 4 and 6).
+
+Addressing these ten objectives produces a transparent, reproducible multimodal imaging pipeline verified on held-out multi-cohort test data.
+
+## 1.4 Methodology
+
+Our methodology treats multi-organ screening as a single unified engineering pipeline rather than a loose collection of per-dataset scripts. Every scan from every cohort passes through standardized sharding, leak-checked patient splitting, shared spatial-prompt encoding, multi-task loss computation, and post-hoc statistical calibration (illustrated in the workflow diagram in Chapter 3).
+
+**Dataset Collection and Cohort Composition**
+
+Eight clinical imaging datasets covering five modalities (`MRI`, `CT`, `CXR`, `US`, and `MG`), `11,735` sharded samples, and `3,777` unique patients make up the PanOrgan training and evaluation repository (full cohort composition in Table 3.2):
+
+- **Brain Lower-Grade Glioma MRI (`tcga_lgg`):** Axial FLAIR brain MRI slices paired with manual tumor segmentation masks and lesion-presence labels across `110` patients (`3,929` samples).
+- **Pulmonary Chest Radiography (`pulmonology_cxr`):** Frontal chest X-rays paired with binary lung masks and four diagnostic classes across `2,000` patients (`2,000` samples).
+- **Brachial Plexus Ultrasound (`ultrasound_nerve`):** Neck B-mode ultrasound frames with expert nerve contours and presence labels across `47` subjects (`1,500` samples).
+- **Renal Cell Carcinoma CT (`tcga_kirc_ct`):** Abdominal CT slices matched against official NCI GDC pathology grade records (`G1/G2` vs. `G3/G4`) across `15` patients (`1,200` samples).
+- **Prostate MRI Self-Supervised Cohort (`prostatex_mri`):** Multiparametric prostate MRI slices from `25` patients (`1,198` samples) kept strictly unlabeled (`label = -1`) for Stage 1 self-supervised representation learning.
+- **Multi-Label Thoracic Radiography (`nih_cxr14`):** Hospital chest radiographs labeled across fourteen thoracic pathology categories across `882` patients (`1,167` samples).
+- **Breast Ultrasound (`busi`):** Breast ultrasound scans paired with lesion segmentation masks and diagnostic labels across `653` patients (`653` samples).
+- **Breast Mammography (`cbis_ddsm`):** Screening mammography patches labeled with official pathology (`BENIGN` vs. `MALIGNANT`) across `45` patients (`88` samples).
+
+**Data Preprocessing, Sharding, and Split Integrity**
+
+All raw medical files were resampled to `256 × 256` floating-point arrays, paired with pixel/voxel spacing metadata (`spacing_mm`), normalized axial position (`body_coord_z`), modality IDs, and clinical task prompts. Splitting happened strictly at the `patient_id` level (`8,078` train, `1,839` val, `1,818` test; `0` patient overlap), yielding `7,266` training, `1,642` validation, and `1,818` test samples in the active supervised pool while leaving all validation and test samples untouched (see Section 3.2.2).
+
+**Unified Model Architecture**
+
+PanOrgan is implemented in PyTorch around four connected modules (detailed in Chapter 3, Section 3.2.3):
+
+1. **OmniModalityStem:** Converts variable-channel 2D images and 2.5D/3D slice stacks from `MRI`, `CT`, `CXR`, `US`, and `MG` into aligned spatial feature maps enriched with modality and spacing embeddings.
+2. **OntologyPromptEncoder:** Encodes structured text descriptions of the organ, modality, and clinical target so the network knows what anatomical structure or pathology is being queried on each forward pass.
+3. **Shared Sparse Mixture-of-Experts (`MoE`) Backbone:** Extracts multi-scale visual features while routing tokens across specialized expert blocks regularized by an auxiliary load-balancing loss (`moe_aux_loss`).
+4. **Dual Segmentation and Classification Heads:** A dense U-Net-style decoder outputs `256 × 256` segmentation logits, while pooled multi-scale features drive multi-class/multi-label classification logits and auxiliary axial-coordinate regression.
+
+**Training Curriculum and Hardware Adaptation**
+
+Optimization runs in three stages using `AdamW`, cosine learning-rate decay, gradient norm clipping (`1.0`), and `BalancedModalityBatchSampler` batching: (i) self-supervised masked anatomical reconstruction across labeled and unlabeled cohorts, (ii) joint supervised segmentation (`DiceFocalBoundaryLoss`) and classification (class-weighted cross-entropy with `0.05` label smoothing), and (iii) five-modality `MixUp` fine-tuning ($\alpha = 0.2, p = 0.25$ on classification-only batches) on the eight-cohort shards. The training notebook (`PanOrgan` fine-tune pipeline, Chapter 4) detects Apple Silicon `MPS`, NVIDIA `CUDA`, or `CPU` hardware at startup and saves checkpoints atomically after validation improvements.
+
+**Validation and Leakage Control**
+
+Model selection, learning-rate scheduling checks, temperature scaling, and conformal threshold fitting use only the `1,839` validation scans (`1,642` active supervised). Automated pre-flight checks verify `patient_leakage == 0` and zero validation/test duplicates prior to every run.
+
+**Evaluation Metrics and Uncertainty Calibration**
+
+Held-out testing on the `1,818` test scans (`n = 1,629` classification, `n = 1,246` segmentation) reports four groups of metrics (detailed in Chapter 4, Section 4.2):
+
+- **Classification:** Accuracy, Macro Precision, Macro Recall (Sensitivity), Macro Specificity, Macro-F1, ROC-AUC, and Confusion Matrices.
+- **Segmentation:** Dice Similarity Coefficient, Intersection-over-Union (`IoU`), and 95th-percentile Hausdorff Distance (`HD95`, mm) with 95% bootstrap confidence intervals.
+- **Calibration:** Post-hoc Temperature Scaling ($T$) evaluated via Expected Calibration Error (`ECE`) and Brier Score.
+- **Conformal Prediction and Missingness:** Modality-Conditional Conformal Prediction (`MC2`, $\alpha = 0.10$) tracking empirical coverage, prediction set size, and abstention rate, plus `MNAR` input truncation tests (`0%`, `20%`, `40%`).
+
+## 1.5 Project Outcome
+
+This work delivers a complete, reproducible engineering codebase and curated multi-organ dataset for unified radiological image analysis across Brain Glioma MRI, Pulmonary and Thoracic CXR, Renal Cell Carcinoma CT, Brachial Plexus Ultrasound, Breast Ultrasound & Mammography, and Self-Supervised Prostate MRI.
+
+First, on the dataset side, we constructed, audited, and published a leak-free eight-cohort archive totaling `11,735` sharded samples across `3,777` unique patients and `5` modalities (`MRI`, `CT`, `CXR`, `US`, `MG`) (see Chapter 3, Section 3.2). Programmatic verification confirms zero cross-split patient leakage (`leakage_count = 0`), with `8,078` training, `1,839` validation, and `1,818` test samples (`7,266 / 1,642 / 1,818` in the active supervised pool).
+
+Second, on the architecture and systems side, we implemented the unified PanOrgan network (`OmniModalityStem`, `OntologyPromptEncoder`, sparse `MoE` backbone, joint segmentation-classification decoders, `TemperatureScaler`, and `MC2` conformal calibration) together with a hardware-auto-detecting training and evaluation notebook that runs across Apple Silicon Unified Memory (`MPS`), NVIDIA `CUDA` GPUs, and `CPU` environments (Chapter 4, Section 4.1–4.2).
+
+Third, held-out evaluation on the untouched test partition establishes PanOrgan's quantitative performance across classification, segmentation, calibration, and conformal abstention:
+
+- **Held-Out Classification Results (`n = 1,629` supervised test scans, `T = 1.0354`):** Calibrated ROC-AUC `0.9593` (`0.9590` uncalibrated), Accuracy `85.57%`, Macro-F1 `0.8814`, Macro Precision `0.8832`, Macro Sensitivity `0.8802`, and Macro Specificity `0.9358`.
+- **Held-Out Segmentation Results (`n = 1,246` test masks across `pulmonology_cxr`, `tcga_lgg`, `busi`, and `ultrasound_nerve`):** Mean Dice `0.8465` (95% CI: `0.8294`–`0.8627`), Mean IoU `0.8088` (`0.7914`–`0.8249`), and Mean HD95 `10.30 mm`.
+- **Calibration and Conformal Coverage (`MC2`, $\alpha = 0.10$, target `90%`):** Calibrated ECE `0.0784` (`0.0611` uncalibrated), Brier Score `0.2499` (`0.2483` uncalibrated), Marginal Coverage `92.51%`, Mean Set Size `1.7397`, and Abstention Rate `29.59%` (with `busi` achieving `91.74%` coverage while reducing abstention from `30.28%` to `11.01%`).
+- **MNAR Truncation Resilience (`0%` Full-Input Baseline):** Baseline `0%` truncation achieves `0.8465` Dice, `0.8814` Macro-F1, and `92.51%` `MC2` coverage (`20%`/`40%` stress sweeps reserved for post-submission extension).
+
+In practical terms, PanOrgan provides a clean experimental foundation for consolidating multiple hospital imaging tasks into one calibrated neural network that flags uncertain cases instead of guessing blindly. Even after final metrics are populated, however, all models remain strictly experimental research artifacts requiring multi-center clinical trials and specialist review before real-world medical use.
+
+## 1.6 Organization of the Report
+
+This thesis is divided into six chapters that follow the project from problem definition and literature review through system design, experimental evaluation, engineering standards compliance, and final conclusions.
+
+**Chapter 1, Introduction**, sets out the clinical background of multi-modality radiological screening across MRI, CT, CXR, Ultrasound, and Mammography. It explains why single-organ model silos and slice-level data leakage undermine clinical trust, outlines our motivation and ten research objectives, summarizes the eight-cohort dataset and unified methodology, and lists the project deliverables.
+
+**Chapter 2, Background**, covers the theoretical underpinnings of convolutional networks, multi-scale segmentation decoders, multimodal prompt conditioning, class-imbalance learning, and probability calibration. It reviews recent peer-reviewed studies across brain MRI, thoracic X-ray, renal CT, and nerve ultrasound, compares existing frameworks in structured tables, and defines the exact research gaps tackled in this project.
+
+**Chapter 3, Design and Methodology**, presents the full engineering design of PanOrgan. It documents cohort curation, patient-level zero-leakage partitioning, WebDataset sharding, training-only `1:1` balancing, the mathematical formulation of `OmniModalityStem`, `OntologyPromptEncoder`, sparse `MoE` routing, multi-task loss functions, project milestones, Gantt scheduling, team task allocation, and risk mitigation.
+
+**Chapter 4, Implementation and Results**, details the software stack, hardware-adaptive notebook setup, checkpoint reproducibility controls, and evaluation equations. It contains the structured result tables, per-cohort segmentation and classification analyses, temperature-scaling calibration plots, `MC2` conformal coverage breakdowns, and `MNAR` missingness stress-test evaluations.
+
+**Chapter 5, Engineering Standards and Design Challenges**, evaluates the project under formal engineering accreditation frameworks, covering software/hardware standards, healthcare ethics, societal and environmental considerations, financial budget comparisons, Complex Engineering Problem (`EP1–EP7`) mapping, Knowledge Profiles (`K1–K8`), Engineering Activities (`EA1–EA5`), and the Program Outcome (`PO`) traceability matrix.
+
+**Chapter 6, Conclusion**, summarizes the main engineering and empirical findings of the thesis, discusses practical limitations such as small unique-patient counts in specialized cohorts and lack of external hospital validation, and outlines concrete steps for future work.

@@ -2,28 +2,30 @@
 
 # Design and Methodology
 
-This chapter presents the complete engineering design, dataset preparation pipeline, neural architecture, training curriculum, and evaluation methodology for **PanOrgan**. Following the research gaps identified in Chapter 2, it details how heterogeneous medical scans across four radiological modalities (`MRI`, `CT`, `CXR`, and `US`) and six clinical cohorts are harmonized under strict patient-level isolation, processed by a prompt-conditioned sparse Mixture-of-Experts (`MoE`) network, and paired with post-hoc uncertainty calibration and missing-data stress testing.
+This chapter presents the complete engineering design, dataset preparation pipeline, neural architecture, training curriculum, and evaluation methodology for **PanOrgan**. Following the research gaps identified in Chapter 2, it details how heterogeneous medical scans across five radiological modalities (`MRI`, `CT`, `CXR`, `US`, and `MG`) and eight clinical cohorts are harmonized under strict patient-level isolation, processed by a prompt-conditioned sparse Mixture-of-Experts (`MoE`) network, and paired with post-hoc uncertainty calibration and missing-data stress testing.
 
 ## 3.1 Methodology
 
 ### 3.1.1 Overview
 
-PanOrgan is designed as an end-to-end, multi-modal, multi-task medical imaging system capable of performing joint anatomical segmentation and diagnostic classification within a single shared neural backbone. Rather than training isolated single-organ networks, our methodology unifies four distinct imaging physics domains (`MRI`, `CT`, `CXR`, and `US`) into a standardized tensor representation, conditions internal feature extraction on structured clinical task prompts, and enforces finite-sample statistical reliability through post-hoc calibration and Modality-Conditional Conformal Prediction (`MC2`).
+PanOrgan is designed as an end-to-end, multi-modal, multi-task medical imaging system capable of performing joint anatomical segmentation and diagnostic classification within a single shared neural backbone. Rather than training isolated single-organ networks, our methodology unifies five distinct imaging physics domains (`MRI`, `CT`, `CXR`, `US`, and `MG`) into a standardized tensor representation, conditions internal feature extraction on structured clinical task prompts, and enforces finite-sample statistical reliability through post-hoc calibration and Modality-Conditional Conformal Prediction (`MC2`).
 
 To ensure experimental rigor and zero data contamination, every stage of the pipeline separates patient-grouped data partitioning from training-time balancing and model optimization. All software components are built in Python using PyTorch, `timm`, and Hugging Face `datasets` / `huggingface_hub` for reproducible local (`MPS`) and cloud (`CUDA` GPU) execution (hardware specifications in Table 3.1).
 
 ### 3.1.2 Proposed Methodology
 
-The overall research workflow of PanOrgan proceeds through six sequential phases, illustrated conceptually in **Figure 3.1**:
+The overall 10-layer PanOrgan AI methodology (**Figure 3.0**) and its six sequential research workflow phases (**Figure 3.1**) proceed as follows:
 
-1. **Multi-Cohort Ingestion and Patient-Grouped Splitting:** Raw medical scans and ground-truth annotations from six clinical cohorts (`tcga_lgg`, `prostatex_mri`, `pulmonology_cxr`, `nih_cxr14`, `tcga_kirc_ct`, and `ultrasound_nerve`) are indexed into a unified master manifest. All `10,994` original scans across `3,079` unique patients are partitioned strictly by `patient_id` into training, validation, and held-out test splits, guaranteeing zero patient overlap (`leakage_count = 0`).
-2. **Training-Only Deterministic Balancing and Harmonization:** Severe class and cohort skew is mitigated by applying deterministic `1:1` cohort and class balancing exclusively to the training partition (`18,462` balanced training rows), while keeping the validation (`1,716` rows) and test (`1,694` rows) partitions completely untouched to reflect realistic clinical distributions.
-3. **Cross-Modality Input Normalization:** Two-dimensional planar radiographs and ultrasound frames (`slab_depth = 1`) and volumetric MRI/CT slice stacks (`slab_depth = 5`) are resampled to `256 x 256` spatial resolution and projected into a common embedding space by `OmniModalityStem`.
-4. **Stage 1 Self-Supervised Anatomical Pretraining:** Unlabeled cohorts (`prostatex_mri`) and anatomical scans undergo self-supervised masked anatomical reconstruction (`ma_ugm` masking at `65%` mask ratio) with Exponential Moving Average (`EMA`) teacher stabilization (`decay = 0.996`) so the backbone acquires transferable tissue priors before supervised fine-tuning.
-5. **Joint Multi-Task Fine-Tuning with `MixUp`:** The pretrained backbone, adapted with Low-Rank Adaptation (`LoRA`) and sparse `MoE` routing conditioned on `OntologyPromptEncoder`, jointly optimizes dense pixel segmentation (`DiceFocalBoundaryLoss`) and diagnostic classification (augmented with `MixUp` at $\alpha = 0.2, p = 0.25$ on classification-only batches) while tracking validation loss (`val_loss`), Dice, Macro-F1, and accuracy per epoch.
-6. **Post-Hoc Calibration, `MC2` Conformal Abstention, and `MNAR` Stress Testing:** On the frozen model, scalar Temperature Scaling is fitted on validation logits, Modality-Conditional Conformal Prediction (`MC2` at $\alpha = 0.10$) constructs per-modality prediction sets with abstention flags, and `MNAR` slice-truncation tests (`0% -> 20% -> 40%`) quantify robustness under partial input loss.
+1. **Multi-Cohort Ingestion and Patient-Grouped Splitting:** Raw medical scans and ground-truth annotations from eight clinical cohorts (`tcga_lgg`, `pulmonology_cxr`, `ultrasound_nerve`, `tcga_kirc_ct`, `prostatex_mri`, `nih_cxr14`, `busi`, and `cbis_ddsm`) are indexed into a unified master manifest. All `11,735` sharded samples across `3,777` unique patients are partitioned strictly by `patient_id` into training (`8,078`), validation (`1,839`), and held-out test (`1,818`) splits, guaranteeing zero patient overlap (`leakage_count = 0`).
+2. **Active Supervised Pool & Cross-Modality Harmonization:** Excluding `prostatex_mri` (`1,198` unlabeled samples reserved strictly for Stage 1 self-supervised learning), the active supervised pool comprises `7,266` training, `1,642` validation, and `1,818` held-out test samples. Two-dimensional planar radiographs, ultrasound, and mammography frames (`slab_depth = 1`) and volumetric MRI/CT slice stacks (`slab_depth = 5`) are resampled to `256 x 256` spatial resolution and projected into a common embedding space by `OmniModalityStem`.
+3. **Stage 1 Self-Supervised Anatomical Pretraining:** Unlabeled cohorts (`prostatex_mri`) and anatomical scans undergo self-supervised masked anatomical reconstruction (`ma_ugm` masking at `65%` mask ratio) with Exponential Moving Average (`EMA`) teacher stabilization (`decay = 0.996`) so the backbone acquires transferable tissue priors before supervised fine-tuning.
+4. **Joint Multi-Task & Five-Modality `MixUp` Fine-Tuning:** The pretrained backbone, adapted with Low-Rank Adaptation (`LoRA`) and sparse `MoE` routing conditioned on `OntologyPromptEncoder`, jointly optimizes dense pixel segmentation (`DiceFocalBoundaryLoss`) and diagnostic classification (augmented with `MixUp` at $\alpha = 0.2, p = 0.25$ on classification-only batches) while tracking validation loss (`val_loss`), Dice, Macro-F1, and accuracy per epoch.
+5. **Post-Hoc Calibration & `MC2` Conformal Abstention:** On the frozen model, scalar Temperature Scaling (`T = 1.0354`) is fitted on validation logits, and Modality-Conditional Conformal Prediction (`MC2` at $\alpha = 0.10$, targeting `90%` coverage) constructs per-modality prediction sets with `[ABSTAIN]` flags.
+6. **Held-Out Evaluation & `MNAR` Stress Testing:** Final performance is audited on the untouched test partition (`n = 1,629` classification, `n = 1,246` segmentation) with `1,000`-iteration bootstrap `95%` confidence intervals and `MNAR` slice-truncation tests (`0% -> 20% -> 40%`).
 
-*(Placeholder: **Figure 3.1: End-to-End PanOrgan Research and Training Workflow** (insert architecture/pipeline diagram).)*
+*(Diagram: **Figure 3.0: 10-Layer PanOrgan AI Proposed Methodology** (source: `Defence/diagrams/Figure_3_0_Proposed_Methodology.drawio`)).*
+
+*(Diagram: **Figure 3.1: End-to-End PanOrgan Research and Training Workflow** (source: `Defence/diagrams/Figure_3_1_Research_Workflow.drawio`)).*
 
 ### 3.1.3 Requirements Analysis and Design Specification
 
@@ -58,21 +60,25 @@ Before implementing the modeling pipeline, we established explicit functional an
 
 ### 3.2.1 Dataset Acquisition and Cohort Composition
 
-PanOrgan is evaluated across six curated clinical imaging cohorts spanning four radiological modalities (`MRI`, `CT`, `CXR`, and `US`), totaling `10,994` original scans from `3,079` unique patients. Rather than merging scans randomly, every record is tagged with a verified `patient_id`, `cohort`, `modality`, `task`, and `split` label inside a central Parquet manifest.
+PanOrgan is evaluated across eight curated clinical imaging cohorts spanning five radiological modalities (`MRI`, `CT`, `CXR`, `US`, and `MG`), totaling `11,735` sharded samples from `3,777` unique patients. Rather than merging scans randomly, every record is tagged with a verified `patient_id`, `dataset`, `modality`, `task`, and `split` label inside a central Parquet manifest.
 
-To prevent anatomical memorization across neighboring slices, splitting is enforced strictly at the `patient_id` level (`leakage_count = 0`). Once patient-disjoint `train`, `val`, and `test` partitions are fixed, deterministic `1:1` class and cohort balancing is applied **only** to the training partition, expanding it to `18,462` balanced training samples while leaving the `1,716` validation samples and `1,694` held-out test samples untouched. Table 3.2 summarizes the six cohorts, their modalities, patient counts, and clinical tasks.
+To prevent anatomical memorization across neighboring slices, splitting is enforced strictly at the `patient_id` level (`leakage_count = 0`). The dataset is partitioned into `8,078` training, `1,839` validation, and `1,818` held-out test samples (`7,266 train / 1,642 val / 1,818 test` in the active supervised pool after excluding unlabeled `prostatex_mri` from supervised loss). Table 3.2 and **Figure 3.9** summarize the eight cohorts, their modalities, patient counts, and clinical tasks.
 
-**Table 3.2: PanOrgan Six-Cohort Dataset Composition (`0` Patient Leakage).**
+**Table 3.2: PanOrgan Eight-Cohort Dataset Composition (`0` Patient Leakage).**
 
-| Cohort | Modality | Specialty | Unique Patients | Clinical Task & Supervision |
-| :--- | :---: | :--- | :---: | :--- |
-| `tcga_lgg` | `MRI` | Neuro-Oncology | `110` | Lower-grade glioma FLAIR segmentation & binary detection (`2` classes) |
-| `prostatex_mri` | `MRI` | Urology Oncology | `25` | Unlabeled multiparametric MRI for Stage 1 self-supervised learning (`ssl_anatomy`) |
-| `pulmonology_cxr` | `CXR` | Pulmonology | `2,000` | Lung-field segmentation & `4`-class screening (Normal, COVID, Lung Opacity, Viral Pneumonia) |
-| `nih_cxr14` | `CXR` | Pulmonology | `882` | Multi-label thoracic pathology screening (`14` findings) |
-| `tcga_kirc_ct` | `CT` | Nephrology Oncology | `15` | Clear cell renal carcinoma CT grading (`G1/G2` low-grade vs. `G3/G4` high-grade) |
-| `ultrasound_nerve` | `US` | Anesthesiology (Neck) | `47` | Brachial plexus peripheral nerve segmentation & presence (`2` classes) |
-| **Total** | **4 Modalities** | **Multi-Organ** | **`3,079`** | **`18,462` balanced train / `1,716` val / `1,694` test** |
+| Cohort | Modality | Samples | Unique Patients | Clinical Task & Supervision |
+| :--- | :---: | :---: | :---: | :--- |
+| `tcga_lgg` | `MRI` | `3,929` | `110` | Lower-grade glioma FLAIR segmentation & binary detection (`2` classes) |
+| `pulmonology_cxr` | `CXR` | `2,000` | `2,000` | Lung-field segmentation & `4`-class screening (Normal, COVID, Lung Opacity, Viral Pneumonia) |
+| `ultrasound_nerve` | `US` | `1,500` | `47` | Brachial plexus peripheral nerve segmentation & presence (`2` classes) |
+| `tcga_kirc_ct` | `CT` | `1,200` | `15` | Clear cell renal carcinoma CT grading (`G1/G2` low-grade vs. `G3/G4` high-grade, NCI GDC) |
+| `prostatex_mri` | `MRI` | `1,198` | `25` | Unlabeled multiparametric MRI for Stage 1 self-supervised learning (`ssl_anatomy`) |
+| `nih_cxr14` | `CXR` | `1,167` | `882` | Multi-label thoracic pathology screening (`14` findings) |
+| `busi` | `US` | `653` | `653` | Breast ultrasound lesion segmentation & diagnostic classification |
+| `cbis_ddsm` | `MG` | `88` | `45` | Breast mammography pathology classification (`BENIGN` vs. `MALIGNANT`) |
+| **Total** | **5 Modalities** | **`11,735`** | **`3,777`** | **`8,078` train / `1,839` val / `1,818` test (`7,266` / `1,642` / `1,818` supervised)** |
+
+*(Figure: **Figure 3.8: Representative Cohort Samples** (`Defence/figures/Figure_3_8_Cohort_Samples.png`) and **Figure 3.9: 8-Cohort, 5-Modality Patient-Grouped Dataset Distribution** (`Defence/figures/Figure_3_9_Dataset_Distribution.png`)).*
 
 ### 3.2.2 Data Standardization, Harmonization, and Augmentation
 
@@ -80,19 +86,25 @@ Medical scans vary substantially in spatial resolution, bit depth, and slice dim
 * **2D Planar Modalities (`CXR`, `US`):** Single-frame images are represented with `slab_depth = 1` and normalized per-image to zero mean and unit variance after intensity clipping.
 * **3D Volumetric Modalities (`MRI`, `CT`):** Contiguous axial slices are grouped into `5`-slice slabs (`slab_depth = 5`), allowing the network to capture local through-plane anatomical continuity without incurring full 3D volumetric memory costs.
 
-During supervised fine-tuning, standard geometric and photometric augmentations (random flips, mild affine shifts, and intensity jitter) are paired with **classification-only `MixUp`** ($\alpha = 0.2$, applied with probability $p = 0.25$). Applying `MixUp` strictly to classification-only batches preserves crisp pixel-level mask boundaries on segmentation cohorts while smoothing decision boundaries and regularizing overconfident logits on classification cohorts.
+During supervised fine-tuning, standard geometric and photometric augmentations (random flips, mild affine shifts, and intensity jitter) are paired with **classification-only `MixUp`** ($\alpha = 0.2$, applied with probability $p = 0.25$). Applying `MixUp` strictly to classification-only batches preserves crisp pixel-level mask boundaries on segmentation cohorts while smoothing decision boundaries and regularizing overconfident logits on classification cohorts (**Figure 3.2**).
+
+*(Diagram: **Figure 3.2: Zero-Leakage Patient-Grouped Data Standardization & Sharding Pipeline** (source: `Defence/diagrams/Figure_3_2_Zero_Leakage_Data_Pipeline.drawio`)).*
 
 ### 3.2.3 PanOrgan Neural Architecture
 
-The PanOrgan model architecture (**Figure 3.2**) integrates five modular components into a unified PyTorch network:
+The PanOrgan model architecture (**Figure 3.3**, **Figure 3.4**, and **Figure 3.5**) integrates five modular components into a unified PyTorch network:
 
 1. **`OmniModalityStem`:** Projects heterogeneous `1`-slice (`CXR`, `US`) and `5`-slice (`MRI`, `CT`) inputs alongside `10`-dimensional acquisition metadata (`meta_input_dim = 10`) into a harmonized spatial feature tensor.
-2. **`ConvNeXt` Backbone with `LoRA`:** Uses `convnext_small.fb_in22k_ft_in1k_384` (`embed_dim = 384`) as the shared visual encoder, augmented with Low-Rank Adaptation (`LoRA`, `rank = 8`, `alpha = 16.0`, `dropout = 0.25`) and gradient checkpointing to adapt high-level visual filters efficiently without catastrophic forgetting.
+2. **`ConvNeXt` Backbone with `LoRA`:** Uses `convnext_small.fb_in22k_ft_in1k_384` (`embed_dim = 384`) as the shared visual encoder, augmented with Low-Rank Adaptation (`LoRA`, `rank = 8`, `alpha = 16.0`, `dropout = 0.25`) and gradient checkpointing to adapt high-level visual filters efficiently without catastrophic forgetting (**Figure 3.3**).
 3. **`OntologyPromptEncoder`:** Encodes structured clinical task prompts (such as *"segment and detect lower grade glioma tumor in brain FLAIR MRI"* or *"segment brachial plexus nerve structure in neck ultrasound"*) into `512`-dimensional conditioning embeddings (`text_dim = 512`) that modulate visual features according to the active organ and task.
-4. **Sparse Mixture-of-Experts (`MoE`) Layer:** Routes conditioned feature tokens through `4` specialized expert sub-networks using `top-2` gating (`moe_top_k = 2`) with an auxiliary load-balancing loss weight of `0.02`. Sparse routing lets different modalities share common edge and texture primitives while dedicating specialized experts to modality-specific features such as ultrasound speckle or CT Hounsfield gradients.
+4. **Sparse Mixture-of-Experts (`MoE`) Layer:** Routes conditioned feature tokens through `4` specialized expert sub-networks using `top-2` gating (`moe_top_k = 2`) with an auxiliary load-balancing loss weight of `0.02` (**Figure 3.4**). Sparse routing lets different modalities share common edge and texture primitives while dedicating specialized experts to modality-specific features such as ultrasound speckle or CT Hounsfield gradients.
 5. **Dual Task Heads:** A multi-scale segmentation decoder produces dense `256 x 256` pixel masks, while a pooled diagnostic classification head outputs `multiclass_logits` (or multi-label logits for `nih_cxr14`).
 
-*(Placeholder: **Figure 3.2: PanOrgan Multimodal `MoE` Architecture Diagram** (insert detailed block diagram showing `OmniModalityStem`, `ConvNeXt + LoRA`, `OntologyPromptEncoder`, `4`-Expert `MoE`, and Dual Heads).)*
+*(Diagram: **Figure 3.3: `OmniModalityStem` and `ConvNeXt-LoRA` Feature Extraction Backbone** (source: `Defence/diagrams/Figure_3_3_Stem_Backbone.drawio`)).*
+
+*(Diagram: **Figure 3.4: `OntologyPromptEncoder` and `4`-Expert Sparse `MoE` Routing** (source: `Defence/diagrams/Figure_3_4_Prompt_MoE_Routing.drawio`)).*
+
+*(Diagram: **Figure 3.5: PanOrgan Multimodal `MoE` Architecture Diagram** (source: `Defence/diagrams/Figure_3_5_PanOrgan_MoE_Architecture.drawio`)).*
 
 **Table 3.3: Key Architectural Hyperparameters of PanOrgan.**
 
@@ -125,13 +137,15 @@ Because raw softmax outputs from deep networks tend to be overconfident, our eva
 
 1. **Temperature Scaling:** A scalar temperature parameter $T > 0$ is optimized on validation logits by minimizing negative log-likelihood (`TemperatureScaler`), recalibrating confidence estimates without changing top-1 predicted classes. Calibration quality is measured using `15`-bin Expected Calibration Error (`ECE`) and Brier Score.
 2. **Modality-Conditional Conformal Prediction (`MC2`):** Rather than relying on one global threshold, `MC2` computes non-conformity quantiles separately per modality/cohort on the validation set at miscoverage level $\alpha = 0.10$ (targeting $90\%$ marginal coverage). At test time, uncertain scans produce prediction sets containing multiple candidate classes (`|\mathcal{C}(x)| > 1`), triggering explicit abstention for radiologist review.
-3. **`MNAR` Missingness Stress Testing & Bootstrap Uncertainty:** All headline metrics (`AUROC`, `Accuracy`, `Macro-F1`, `Sensitivity`, `Specificity`, `Dice`, `IoU`, `HD95`) are reported with `95%` confidence intervals computed over `1,000` bootstrap resamples. Robustness under Missing Not At Random (`MNAR`) protocol truncation is evaluated by progressively zeroing `0%`, `20%`, and `40%` of input slices/channels and measuring performance degradation.
+3. **`MNAR` Missingness Stress Testing & Bootstrap Uncertainty:** All headline metrics (`AUROC`, `Accuracy`, `Macro-F1`, `Sensitivity`, `Specificity`, `Dice`, `IoU`, `HD95`) are reported with `95%` confidence intervals computed over `1,000` bootstrap resamples. Robustness under Missing Not At Random (`MNAR`) protocol truncation is evaluated by progressively zeroing `0%`, `20%`, and `40%` of input slices/channels and measuring performance degradation (**Figure 3.6**).
+
+*(Diagram: **Figure 3.6: Temperature Scaling, `MC2` Conformal Prediction, and `[ABSTAIN]` Inference Flowchart** (source: `Defence/diagrams/Figure_3_6_MC2_Inference_Flowchart.drawio`)).*
 
 ## 3.3 Project Plan
 
-The development of PanOrgan was organized into six sequential work packages spanning problem scoping, patient-grouped data engineering, multi-stage model training, cloud acceleration, uncertainty verification, and thesis documentation (**Figure 3.3**). Table 3.4 outlines the planned milestones and deliverables across each phase.
+The development of PanOrgan was organized into six sequential work packages spanning problem scoping, patient-grouped data engineering, multi-stage model training, cloud acceleration, uncertainty verification, and thesis documentation (**Figure 3.7**). Table 3.4 outlines the planned milestones and deliverables across each phase.
 
-*(Placeholder: **Figure 3.3: Project Execution Gantt Chart** (insert project timeline diagram).)*
+*(Diagram: **Figure 3.7: Project Execution Gantt Chart** (source: `Defence/diagrams/Figure_3_7_Project_Timeline.drawio`)).*
 
 **Table 3.4: PanOrgan Project Plan and Milestone Schedule.**
 
@@ -165,7 +179,7 @@ Developing a unified multi-organ medical imaging system involves substantial tec
 | Risk / Challenge | Potential Impact | Implemented Mitigation Strategy |
 | :--- | :--- | :--- |
 | **Patient-Level Split Leakage** | Inflated test accuracy from memorizing adjacent slices of the same patient | Strict `patient_id`-grouped splitting enforced prior to balancing, verified via automated `leakage_count = 0` audit |
-| **Severe Cohort & Class Skew** | Large cohorts (`tcga_lgg`, `pulmonology_cxr`) dominate gradients; poor minority recall | Deterministic `1:1` balancing applied strictly to training rows (`18,462`), keeping `val` and `test` untouched |
+| **Severe Cohort & Class Skew** | Large cohorts (`tcga_lgg`, `pulmonology_cxr`) dominate gradients; poor minority recall | Balanced training sampling and cohort-aware weighting applied strictly to training (`7,266` supervised), keeping `val` and `test` untouched |
 | **Unlabeled Public Cohorts (`prostatex_mri`)** | Wasted pelvic MRI scans or noisy pseudo-label corruption | Excluded from supervised loss (`label = -1`) and leveraged cleanly in Stage 1 masked anatomical SSL |
 | **Hardware Memory & Runtime Limits** | Out-of-memory errors on `8–16 GB` GPUs or slow local runs | `LoRA` (`rank = 8`), gradient checkpointing, `AMP` (`bfloat16`/`float16`), and step-level checkpoint resuming |
 | **Overconfident Softmax Predictions** | Silent misclassifications on noisy ultrasound or small-patient CT scans | Post-hoc Temperature Scaling combined with `MC2` ($\alpha = 0.10$) abstention sets flagging ambiguous cases |
@@ -173,4 +187,4 @@ Developing a unified multi-organ medical imaging system involves substantial tec
 
 ## 3.6 Summary
 
-This chapter detailed the complete design and methodology of PanOrgan. It specified the functional and non-functional system requirements, documented the patient-isolated six-cohort dataset (`10,994` original scans across `3,079` patients, balanced strictly in training to `18,462` rows), and explained the unified `OmniModalityStem`, `OntologyPromptEncoder`, `ConvNeXt + LoRA`, sparse `MoE`, and dual-head architecture. It also defined the multi-stage SSL and `MixUp` training curriculum, the post-hoc Temperature Scaling, `MC2` conformal abstention, and `MNAR` stress-testing protocols, as well as the project plan, task allocation, and risk mitigations. Chapter 4 presents the concrete implementation details, training progression, and experimental results obtained using this methodology.
+This chapter detailed the complete design and methodology of PanOrgan. It specified the functional and non-functional system requirements, documented the patient-isolated eight-cohort dataset (`11,735` sharded samples across `3,777` patients and `5` modalities, with `7,266 train / 1,642 val / 1,818 test` in the active supervised pool), and explained the unified `OmniModalityStem`, `OntologyPromptEncoder`, `ConvNeXt + LoRA`, sparse `MoE`, and dual-head architecture. It also defined the multi-stage SSL and `MixUp` training curriculum, the post-hoc Temperature Scaling, `MC2` conformal abstention, and `MNAR` stress-testing protocols, as well as the project plan, task allocation, and risk mitigations. Chapter 4 presents the concrete implementation details, training progression, and experimental results obtained using this methodology.

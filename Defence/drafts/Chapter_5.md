@@ -37,15 +37,15 @@ Radiology departments face growing diagnostic backlogs while sub-specialty exper
 
 ### 5.2.2 Impact on Society & Environment
 
-Consolidating four imaging modalities into one shared sparse Mixture-of-Experts (`MoE`) backbone reduces redundant model training, storage, and GPU energy consumption compared with training and maintaining four separate single-organ pipelines. Using parameter-efficient Low-Rank Adaptation (`LoRA`, `rank = 8`) and mixed-precision training further lowers compute hours and electricity usage during fine-tuning.
+Consolidating five imaging modalities (`MRI`, `CT`, `CXR`, `US`, `MG`) into one shared sparse Mixture-of-Experts (`MoE`) backbone reduces redundant model training, storage, and GPU energy consumption compared with training and maintaining five separate single-organ pipelines. Using parameter-efficient Low-Rank Adaptation (`LoRA`, `rank = 8`) and mixed-precision training further lowers compute hours and electricity usage during fine-tuning.
 
 ### 5.2.3 Ethical Aspects
 
-All six cohorts in PanOrgan (`tcga_lgg`, `prostatex_mri`, `pulmonology_cxr`, `nih_cxr14`, `tcga_kirc_ct`, and `ultrasound_nerve`) originate from de-identified public medical archives with no personally identifiable patient metadata stored. To uphold scientific honesty, patient-level splitting is strictly enforced (`leakage_count = 0`), validation and test partitions remain completely untouched, and unlabeled cohorts (`prostatex_mri`) are never assigned fabricated pseudo-labels. In addition, PanOrgan is explicitly scoped as an academic research prototype and is not cleared for autonomous clinical diagnosis.
+All eight cohorts in PanOrgan (`tcga_lgg`, `pulmonology_cxr`, `ultrasound_nerve`, `tcga_kirc_ct`, `prostatex_mri`, `nih_cxr14`, `busi`, and `cbis_ddsm`) originate from de-identified public medical archives with no personally identifiable patient metadata stored. To uphold scientific honesty, patient-level splitting is strictly enforced (`leakage_count = 0`), validation and test partitions remain completely untouched, and unlabeled cohorts (`prostatex_mri`) are never assigned fabricated pseudo-labels. In addition, PanOrgan is explicitly scoped as an academic research prototype and is not cleared for autonomous clinical diagnosis.
 
 ### 5.2.4 Sustainability Plan
 
-PanOrgan is designed for long-term academic and engineering sustainability. All configuration files, training scripts, Parquet split audits, and cloud-ready notebooks are version-controlled, while the curated six-cohort dataset and model weights are hosted publicly for reproducible benchmarking. Its modular `OmniModalityStem` and `OntologyPromptEncoder` design allows future researchers to onboard additional clinical cohorts or modalities without rewriting the core backbone.
+PanOrgan is designed for long-term academic and engineering sustainability. All configuration files, training scripts, Parquet split audits, and cloud-ready notebooks are version-controlled, while the curated eight-cohort dataset and model weights are hosted publicly for reproducible benchmarking. Its modular `OmniModalityStem` and `OntologyPromptEncoder` design allows future researchers to onboard additional clinical cohorts or modalities without rewriting the core backbone.
 
 ## 5.3 Project Management and Financial Analysis
 
@@ -57,13 +57,13 @@ The project was managed across six structured phases over 16 weeks (Section 3.3)
 | :--- | :---: | :---: | :---: | :--- |
 | Compute & GPU Training (`A`: local `M4` + free Colab/Kaggle GPUs; `B`: dedicated cloud `A100` instance hours) | `BDT 0` | `BDT 25,000` | A | Free academic cloud GPUs and local workstation suffice for research training |
 | Software, Frameworks & Hub (`A`: Python, PyTorch, `timm`, Hugging Face open-source stack; `B`: enterprise MLOps) | `BDT 0` | `BDT 12,000` | A | Open-source ecosystem carries zero licensing cost |
-| Dataset Curation & Storage (`A`: public 6-cohort archives + external SSD; `B`: hospital IRB curation & cloud object storage) | `BDT 3,500` | `BDT 30,000` | A | Public de-identified cohorts satisfy academic benchmarking |
+| Dataset Curation & Storage (`A`: public 8-cohort archives + external SSD; `B`: hospital IRB curation & cloud object storage) | `BDT 3,500` | `BDT 30,000` | A | Public de-identified cohorts satisfy academic benchmarking |
 | Inference & Integration (`A`: research notebook & evaluation scripts; `B`: containerized DICOM/PACS API service) | `BDT 0` | `BDT 20,000` | A | Research prototype does not require hospital PACS deployment |
 | Internet, Utilities & Documentation (`A`: dataset uploads/downloads, printing & binding; `B`: dedicated bandwidth) | `BDT 4,500` | `BDT 8,000` | A | Covers `6.0 GB` dataset transfers and thesis printing |
 | Contingency & Logistics | `BDT 2,000` | `BDT 5,000` | A | Minor incidental research expenses |
 | **Total Cost** | **`BDT 10,000`** | **`BDT 100,000`** | **A** | **Cost-effective academic execution with clear scaling path** |
 
-Option A was selected for the thesis phase because open-source tools and academic GPU quotas support full six-cohort training and `MC2` / `MNAR` verification at low cost. Option B outlines the infrastructure budget required if a future team scales PanOrgan into a multi-hospital clinical validation pilot.
+Option A was selected for the thesis phase because open-source tools and academic GPU quotas support full eight-cohort training and `MC2` / `MNAR` verification at low cost. Option B outlines the infrastructure budget required if a future team scales PanOrgan into a multi-hospital clinical validation pilot.
 
 **Value and Sustainability Model:** While developed strictly as non-commercial academic research, PanOrgan provides reusable value through open-source multimodal benchmarking, institutional radiology research collaboration, and modular extension to new hospital cohorts.
 
@@ -83,7 +83,7 @@ Table 5.2 maps PanOrgan to the seven Washington Accord Complex Engineering Probl
 | ✓ | ✓ | ✓ | ✓ | | | |
 
 * **EP1 (Depth of Knowledge Required):** PanOrgan synthesizes advanced knowledge across multi-scale vision backbones (`ConvNeXt`), parameter-efficient fine-tuning (`LoRA`), sparse Mixture-of-Experts (`MoE`) routing, self-supervised masked anatomical reconstruction (`SACR`), composite segmentation losses (`DiceFocalBoundaryLoss`), and finite-sample Conformal Prediction (`MC2`).
-* **EP2 (Range of Conflicting Requirements):** The system must balance competing constraints: sharing representations across four distinct imaging physics domains (`MRI`, `CT`, `CXR`, `US`) without negative transfer, achieving `1:1` training balance (`18,462` rows) without leaking patients into `val`/`test` splits, and fitting inside `8–16 GB` GPU memory via `LoRA` and `AMP`.
+* **EP2 (Range of Conflicting Requirements):** The system must balance competing constraints: sharing representations across five distinct imaging physics domains (`MRI`, `CT`, `CXR`, `US`, `MG`) without negative transfer, preserving strict patient-level isolation (`8,078 train / 1,839 val / 1,818 test`) without leaking patients across splits, and fitting inside `8–16 GB` GPU memory via `LoRA` and `AMP`.
 * **EP3 (Depth of Analysis Required):** Evaluation extends well beyond top-1 accuracy to include `1,000`-iteration bootstrap confidence intervals, `ECE` and Brier calibration, `MC2` per-modality coverage and abstention rates, and `MNAR` slice-truncation stress tests (`0% -> 20% -> 40%`).
 * **EP4 (Familiarity of Issues):** Unifying labeled cohorts (`tcga_lgg`, `pulmonology_cxr`, `nih_cxr14`, `tcga_kirc_ct`, `ultrasound_nerve`) with an unlabeled challenge cohort (`prostatex_mri`) and handling `15`-patient CT skew cannot be solved by off-the-shelf single-organ pipelines.
 

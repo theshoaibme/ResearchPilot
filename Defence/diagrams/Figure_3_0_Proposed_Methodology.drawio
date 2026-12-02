@@ -1,0 +1,215 @@
+<mxfile host="app.diagrams.net" modified="2026-12-02T10:00:00.000Z" agent="Antigravity" version="24.7.17">
+  <diagram name="Figure 3.0 Proposed Methodology" id="figure_3_0_proposed_methodology">
+    <mxGraphModel dx="1920" dy="960" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1880" pageHeight="900" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- Title -->
+        <mxCell id="title" value="PAN-ORGAN AI METHODOLOGY" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontFamily=Inter,Helvetica,Arial,sans-serif;fontSize=24;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="40" y="16" width="1800" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- Layer 1: Input Layer -->
+        <mxCell id="l1_box" value="" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#93C5FD;strokeWidth=1.5;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="72" width="162" height="510" as="geometry"/>
+        </mxCell>
+        <mxCell id="l1_num" value="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#1D4ED8;strokeColor=none;fontColor=#FFFFFF;fontStyle=1;fontSize=13;fontFamily=Inter,Helvetica,Arial,sans-serif;" vertex="1" parent="1">
+          <mxGeometry x="50" y="84" width="26" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="l1_hdr" value="INPUT LAYER" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Inter,Helvetica,Arial,sans-serif;fontSize=11;fontStyle=1;fontColor=#1E3A8A;" vertex="1" parent="1">
+          <mxGeometry x="82" y="82" width="112" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="l1_body" value="&lt;b&gt;Medical Images&lt;/b&gt;&lt;br&gt;• MRI (2.5D Slab)&lt;br&gt;• CT (2.5D Slab)&lt;br&gt;• CXR (2D Planar)&lt;br&gt;• Ultrasound (2D)&lt;br&gt;• Mammography (2D)&lt;br&gt;&lt;br&gt;&lt;b&gt;Acquisition Metadata&lt;/b&gt;&lt;br&gt;• Patient ID&lt;br&gt;• Modality ID&lt;br&gt;• Voxel Spacing (mm)&lt;br&gt;• Body Coord Z&lt;br&gt;• Clinical Task Prompt" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontFamily=Inter,Helvetica,Arial,sans-serif;fontSize=11;fontColor=#1E293B;spacingLeft=6;spacingRight=6;" vertex="1" parent="1">
+          <mxGeometry x="46" y="126" width="150" height="440" as="geometry"/>
+        </mxCell>
+
+        <!-- Layer 2: Data Validation Layer -->
+        <mxCell id="l2_box" value="" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#F0FDF4;strokeColor=#86EFAC;strokeWidth=1.5;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="222" y="72" width="162" height="510" as="geometry"/>
+        </mxCell>
+        <mxCell id="l2_num" value="2" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#15803D;strokeColor=none;fontColor=#FFFFFF;fontStyle=1;fontSize=13;fontFamily=Inter,Helvetica,Arial,sans-serif;" vertex="1" parent="1">
+          <mxGeometry x="232" y="84" width="26" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="l2_hdr" value="DATA VALIDATION LAYER" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Inter,Helvetica,Arial,sans-serif;fontSize=10.5;fontStyle=1;fontColor=#14532D;" vertex="1" parent="1">
+          <mxGeometry x="264" y="80" width="114" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="l2_body" value="• Patient-ID Leakage Audit (0 Overlap)&lt;br&gt;&lt;br&gt;• Missing Metadata Detection&lt;br&gt;&lt;br&gt;• Format &amp;amp; Bit-Depth Validation&lt;br&gt;&lt;br&gt;• Cohort Manifest Verification (11,735 Scans, 3,777 Patients)&lt;br&gt;&lt;br&gt;• Strict Train / Val / Test Isolation" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontFamily=Inter,Helvetica,Arial,sans-serif;fontSize=11;fontColor=#1E293B;spacingLeft=6;spacingRight=6;" vertex="1" parent="1">
+          <mxGeometry x="228" y="126" width="150" height="440" as="geometry"/>
+        </mxCell>
+
+        <!-- Layer 3: Preprocessing Layer -->
+        <mxCell id="l3_box" value="" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#F0FDF4;strokeColor=#86EFAC;strokeWidth=1.5;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="404" y="72" width="162" height="510" as="geometry"/>
+        </mxCell>
+        <mxCell id="l3_num" value="3" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#15803D;strokeColor=none;fontColor=#FFFFFF;fontStyle=1;fontSize=13;fontFamily=Inter,Helvetica,Arial,sans-serif;" vertex="1" parent="1">
+          <mxGeometry x="414" y="84" width="26" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="l3_hdr" value="PREPROCESSING LAYER" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Inter,Helvetica,Arial,sans-serif;fontSize=10.5;fontStyle=1;fontColor=#14532D;" vertex="1" parent="1">
+          <mxGeometry x="446" y="80" width="114" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="l3_body" value="• 256×256 Spatial Resampling&lt;br&gt;&lt;br&gt;• Per-Scan Intensity Normalization&lt;br&gt;&lt;br&gt;• 2D (1-Slice) &amp;amp; 2.5D (5-Slice) Slabs&lt;br&gt;&lt;br&gt;• Train-Only 1:1 Cohort Balancing&lt;br&gt;&lt;br&gt;• Geometric &amp;amp; Photometric Augmentation&lt;br&gt;&lt;br&gt;• Classification MixUp (α=0.2, p=0.25)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontFamily=Inter,Helvetica,Arial,sans-serif;fontSize=11;fontColor=#1E293B;spacingLeft=6;spacingRight=6;" vertex="1" parent="1">
+          <mxGeometry x="410" y="126" width="150" height="440" as="geometry"/>
+        </mxCell>
+
+        <!-- Layer 4: Domain Identification Layer -->
+        <mxCell id="l4_box" value="" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFF7ED;strokeColor=#FDBA74;strokeWidth=1.5;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="586" y="72" width="162" height="510" as="geometry"/>
+        </mxCell>
+        <mxCell id="l4_num" value="4" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#C2410C;strokeColor=none;fontColor=#FFFFFF;fontStyle=1;fontSize=13;fontFamily=Inter,Helvetica,Arial,sans-serif;" vertex="1" parent="1">
+          <mxGeometry x="596" y="84" width="26" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="l4_hdr" value="DOMAIN IDENTIFICATION LAYER" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Inter,Helvetica,Arial,sans-serif;fontSize=10;fontStyle=1;fontColor=#7C2D12;" vertex="1" parent="1">
+          <mxGeometry x="628" y="80" width="114" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="l4_body" value="&lt;b&gt;Target Organ / Cohort&lt;/b&gt;&lt;br&gt;&lt;br&gt;• Brain (TCGA-LGG MRI)&lt;br&gt;&lt;br&gt;• Lung (Pulm CXR &amp;amp; NIH CXR14)&lt;br&gt;&lt;br&gt;• Kidney (TCGA-KIRC CT)&lt;br&gt;&lt;br&gt;• Prostate (PROSTATEx SSL)&lt;br&gt;&lt;br&gt;• Breast (BUSI US &amp;amp; CBIS-DDSM MG)&lt;br&gt;&lt;br&gt;• Neck Nerve (US)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontFamily=Inter,Helvetica,Arial,sans-serif;fontSize=11;fontColor=#1E293B;spacingLeft=6;spacingRight=6;" vertex="1" parent="1">
+          <mxGeometry x="592" y="126" width="150" height="440" as="geometry"/>
+        </mxCell>
+
+        <!-- Layer 5: Orchestration Layer -->
+        <mxCell id="l5_box" value="" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#ECFEFF;strokeColor=#67E8F9;strokeWidth=1.5;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="768" y="72" width="162" height="510" as="geometry"/>
+        </mxCell>
+        <mxCell id="l5_num" value="5" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#0E7490;strokeColor=none;fontColor=#FFFFFF;fontStyle=1;fontSize=13;fontFamily=Inter,Helvetica,Arial,sans-serif;" vertex="1" parent="1">
+          <mxGeometry x="778" y="84" width="26" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="l5_hdr" value="ORCHESTRATION LAYER" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Inter,Helvetica,Arial,sans-serif;fontSize=10.5;fontStyle=1;fontColor=#164E63;" vertex="1" parent="1">
+          <mxGeometry x="810" y="80" width="114" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="l5_body" value="• OntologyPromptEncoder (512-D Conditioning)&lt;br&gt;&lt;br&gt;• Route to Top-2 Sparse Experts&lt;br&gt;&lt;br&gt;• Load-Balanced Gating (aux=0.02)&lt;br&gt;&lt;br&gt;• Task Mode Selector (SSL / Joint Seg-Cls / Multi-Label)&lt;br&gt;&lt;br&gt;• Supervision Masking" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontFamily=Inter,Helvetica,Arial,sans-serif;fontSize=11;fontColor=#1E293B;spacingLeft=6;spacingRight=6;" vertex="1" parent="1">
+          <mxGeometry x="774" y="126" width="150" height="440" as="geometry"/>
+        </mxCell>
+
+        <!-- Layer 6: Domain Specific Feature Extraction -->
+        <mxCell id="l6_box" value="" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#93C5FD;strokeWidth=1.5;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="950" y="72" width="162" height="510" as="geometry"/>
+        </mxCell>
+        <mxCell id="l6_num" value="6" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#1D4ED8;strokeColor=none;fontColor=#FFFFFF;fontStyle=1;fontSize=13;fontFamily=Inter,Helvetica,Arial,sans-serif;" vertex="1" parent="1">
+          <mxGeometry x="960" y="84" width="26" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="l6_hdr" value="DOMAIN SPECIFIC FEATURE EXTRACTION" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Inter,Helvetica,Arial,sans-serif;fontSize=9.5;fontStyle=1;fontColor=#1E3A8A;" vertex="1" parent="1">
+          <mxGeometry x="992" y="78" width="116" height="38" as="geometry"/>
+        </mxCell>
+        <mxCell id="l6_body" value="• OmniModalityStem (10-D Meta Fusion)&lt;br&gt;&lt;br&gt;• ConvNeXt-Small Shared Encoder (384-D)&lt;br&gt;&lt;br&gt;• LoRA Adapters (r=8, α=16.0)&lt;br&gt;&lt;br&gt;• 4-Expert Sparse MoE Layer&lt;br&gt;&lt;br&gt;• MA-UGM Masked Anatomy Prior (65%)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontFamily=Inter,Helvetica,Arial,sans-serif;fontSize=11;fontColor=#1E293B;spacingLeft=6;spacingRight=6;" vertex="1" parent="1">
+          <mxGeometry x="956" y="126" width="150" height="440" as="geometry"/>
+        </mxCell>
+
+        <!-- Layer 7: Multi-Task Learning Layer -->
+        <mxCell id="l7_box" value="" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FAF5FF;strokeColor=#D8B4FE;strokeWidth=1.5;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="1132" y="72" width="162" height="510" as="geometry"/>
+        </mxCell>
+        <mxCell id="l7_num" value="7" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#7E22CE;strokeColor=none;fontColor=#FFFFFF;fontStyle=1;fontSize=13;fontFamily=Inter,Helvetica,Arial,sans-serif;" vertex="1" parent="1">
+          <mxGeometry x="1142" y="84" width="26" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="l7_hdr" value="MULTI-TASK LEARNING LAYER" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Inter,Helvetica,Arial,sans-serif;fontSize=10;fontStyle=1;fontColor=#581C87;" vertex="1" parent="1">
+          <mxGeometry x="1174" y="80" width="114" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="l7_body" value="• Classification Head (Multi-Class &amp; Multi-Label)&lt;br&gt;&lt;br&gt;• Segmentation Decoder (256×256 Mask)&lt;br&gt;&lt;br&gt;• DiceFocalBoundary Loss&lt;br&gt;&lt;br&gt;• Weighted CE + Label Smoothing (0.05)&lt;br&gt;&lt;br&gt;• EMA Teacher Regularizer (0.996)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontFamily=Inter,Helvetica,Arial,sans-serif;fontSize=11;fontColor=#1E293B;spacingLeft=6;spacingRight=6;" vertex="1" parent="1">
+          <mxGeometry x="1138" y="126" width="150" height="440" as="geometry"/>
+        </mxCell>
+
+        <!-- Layer 8: Clinical Reasoning & Calibration -->
+        <mxCell id="l8_box" value="" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFF7ED;strokeColor=#FDBA74;strokeWidth=1.5;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="1314" y="72" width="162" height="510" as="geometry"/>
+        </mxCell>
+        <mxCell id="l8_num" value="8" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#C2410C;strokeColor=none;fontColor=#FFFFFF;fontStyle=1;fontSize=13;fontFamily=Inter,Helvetica,Arial,sans-serif;" vertex="1" parent="1">
+          <mxGeometry x="1324" y="84" width="26" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="l8_hdr" value="CALIBRATION &amp; CONFORMAL LAYER" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Inter,Helvetica,Arial,sans-serif;fontSize=10;fontStyle=1;fontColor=#7C2D12;" vertex="1" parent="1">
+          <mxGeometry x="1356" y="80" width="114" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="l8_body" value="• Post-Hoc Temperature Scaling (T = 1.0354)&lt;br&gt;&lt;br&gt;• Marginal Conformal Calibration (MC2)&lt;br&gt;&lt;br&gt;• Per-Modality Quantile Thresholds&lt;br&gt;&lt;br&gt;• Cross-Task Seg &amp;amp; Cls Alignment" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontFamily=Inter,Helvetica,Arial,sans-serif;fontSize=11;fontColor=#1E293B;spacingLeft=6;spacingRight=6;" vertex="1" parent="1">
+          <mxGeometry x="1320" y="126" width="150" height="440" as="geometry"/>
+        </mxCell>
+
+        <!-- Layer 9: Safety & Validation Layer -->
+        <mxCell id="l9_box" value="" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#93C5FD;strokeWidth=1.5;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="1496" y="72" width="162" height="510" as="geometry"/>
+        </mxCell>
+        <mxCell id="l9_num" value="9" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#1E3A8A;strokeColor=none;fontColor=#FFFFFF;fontStyle=1;fontSize=13;fontFamily=Inter,Helvetica,Arial,sans-serif;" vertex="1" parent="1">
+          <mxGeometry x="1506" y="84" width="26" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="l9_hdr" value="SAFETY &amp; VALIDATION LAYER" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Inter,Helvetica,Arial,sans-serif;fontSize=10;fontStyle=1;fontColor=#1E3A8A;" vertex="1" parent="1">
+          <mxGeometry x="1538" y="80" width="114" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="l9_body" value="• Confidence Score &amp;amp; ECE Audit (0.0784)&lt;br&gt;&lt;br&gt;• Uncertainty Coverage (α=0.10 → 92.51%)&lt;br&gt;&lt;br&gt;• Ambiguity [ABSTAIN] Trigger (29.59%)&lt;br&gt;&lt;br&gt;• 1,000-Bootstrap 95% CI Verification&lt;br&gt;&lt;br&gt;• MNAR Truncation Stress Test (0/20/40%)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontFamily=Inter,Helvetica,Arial,sans-serif;fontSize=11;fontColor=#1E293B;spacingLeft=6;spacingRight=6;" vertex="1" parent="1">
+          <mxGeometry x="1502" y="126" width="150" height="440" as="geometry"/>
+        </mxCell>
+
+        <!-- Layer 10: Output Layer -->
+        <mxCell id="l10_box" value="" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#F0FDF4;strokeColor=#86EFAC;strokeWidth=1.5;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="1678" y="72" width="162" height="510" as="geometry"/>
+        </mxCell>
+        <mxCell id="l10_num" value="10" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#15803D;strokeColor=none;fontColor=#FFFFFF;fontStyle=1;fontSize=13;fontFamily=Inter,Helvetica,Arial,sans-serif;" vertex="1" parent="1">
+          <mxGeometry x="1688" y="84" width="26" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="l10_hdr" value="OUTPUT LAYER" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Inter,Helvetica,Arial,sans-serif;fontSize=11;fontStyle=1;fontColor=#14532D;" vertex="1" parent="1">
+          <mxGeometry x="1720" y="82" width="114" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="l10_body" value="• Disease Class (85.57% Acc, 0.8814 F1)&lt;br&gt;&lt;br&gt;• Segmentation Mask (0.8465 Dice, 0.8088 IoU)&lt;br&gt;&lt;br&gt;• Calibrated AUROC (0.9593)&lt;br&gt;&lt;br&gt;• Conformal Prediction Set (Avg Size 1.74)&lt;br&gt;&lt;br&gt;• Human Review [ABSTAIN] Flag" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontFamily=Inter,Helvetica,Arial,sans-serif;fontSize=11;fontColor=#1E293B;spacingLeft=6;spacingRight=6;" vertex="1" parent="1">
+          <mxGeometry x="1684" y="126" width="150" height="440" as="geometry"/>
+        </mxCell>
+
+        <!-- Layer Arrows (1 -> 10) -->
+        <mxCell id="a12" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#0F172A;strokeWidth=2;endArrow=block;endFill=1;" edge="1" parent="1" source="l1_box" target="l2_box"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="a23" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#0F172A;strokeWidth=2;endArrow=block;endFill=1;" edge="1" parent="1" source="l2_box" target="l3_box"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="a34" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#0F172A;strokeWidth=2;endArrow=block;endFill=1;" edge="1" parent="1" source="l3_box" target="l4_box"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="a45" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#0F172A;strokeWidth=2;endArrow=block;endFill=1;" edge="1" parent="1" source="l4_box" target="l5_box"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="a56" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#0F172A;strokeWidth=2;endArrow=block;endFill=1;" edge="1" parent="1" source="l5_box" target="l6_box"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="a67" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#0F172A;strokeWidth=2;endArrow=block;endFill=1;" edge="1" parent="1" source="l6_box" target="l7_box"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="a78" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#0F172A;strokeWidth=2;endArrow=block;endFill=1;" edge="1" parent="1" source="l7_box" target="l8_box"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="a89" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#0F172A;strokeWidth=2;endArrow=block;endFill=1;" edge="1" parent="1" source="l8_box" target="l9_box"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="a910" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#0F172A;strokeWidth=2;endArrow=block;endFill=1;" edge="1" parent="1" source="l9_box" target="l10_box"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- Bottom Domain Experts Bar -->
+        <mxCell id="exp_container" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="220" y="618" width="1440" height="114" as="geometry"/>
+        </mxCell>
+        <mxCell id="exp_title" value="PAN-ORGAN DOMAIN EXPERTS (8 CLINICAL COHORTS · 5 MODALITIES)" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=none;fontColor=#FFFFFF;fontStyle=1;fontSize=12;fontFamily=Inter,Helvetica,Arial,sans-serif;" vertex="1" parent="1">
+          <mxGeometry x="660" y="604" width="560" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="exp1" value="&lt;b&gt;Brain Expert&lt;/b&gt;&lt;br&gt;TCGA-LGG (MRI)&lt;br&gt;0.8901 Dice" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#93C5FD;fontFamily=Inter,Helvetica,Arial,sans-serif;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="245" y="645" width="210" height="72" as="geometry"/>
+        </mxCell>
+        <mxCell id="exp2" value="&lt;b&gt;Lung Expert&lt;/b&gt;&lt;br&gt;Pulmonology &amp;amp; NIH CXR14&lt;br&gt;0.9664 Dice" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#93C5FD;fontFamily=Inter,Helvetica,Arial,sans-serif;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="479" y="645" width="210" height="72" as="geometry"/>
+        </mxCell>
+        <mxCell id="exp3" value="&lt;b&gt;Kidney Expert&lt;/b&gt;&lt;br&gt;TCGA-KIRC (CT)&lt;br&gt;G1/G2 vs G3/G4" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FDBA74;fontFamily=Inter,Helvetica,Arial,sans-serif;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="713" y="645" width="210" height="72" as="geometry"/>
+        </mxCell>
+        <mxCell id="exp4" value="&lt;b&gt;Prostate SSL Expert&lt;/b&gt;&lt;br&gt;PROSTATEx (MRI)&lt;br&gt;1,198 Unlabeled" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D8B4FE;fontFamily=Inter,Helvetica,Arial,sans-serif;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="947" y="645" width="210" height="72" as="geometry"/>
+        </mxCell>
+        <mxCell id="exp5" value="&lt;b&gt;Breast Expert&lt;/b&gt;&lt;br&gt;BUSI (US) &amp;amp; CBIS-DDSM (MG)&lt;br&gt;0.7677 Dice" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#86EFAC;fontFamily=Inter,Helvetica,Arial,sans-serif;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="1181" y="645" width="210" height="72" as="geometry"/>
+        </mxCell>
+        <mxCell id="exp6" value="&lt;b&gt;Nerve Expert&lt;/b&gt;&lt;br&gt;Ultrasound Nerve (US)&lt;br&gt;0.6402 Dice" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#67E8F9;fontFamily=Inter,Helvetica,Arial,sans-serif;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="1415" y="645" width="210" height="72" as="geometry"/>
+        </mxCell>
+
+        <!-- Footer 6 Capability Pills -->
+        <mxCell id="cap_bar" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CBD5E1;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="40" y="756" width="1800" height="106" as="geometry"/>
+        </mxCell>
+        <mxCell id="cap1" value="&lt;b&gt;Multi-Organ Support&lt;/b&gt;&lt;br&gt;8 clinical cohorts across&lt;br&gt;diverse anatomical sites" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#93C5FD;fontFamily=Inter,Helvetica,Arial,sans-serif;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="64" y="774" width="270" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="cap2" value="&lt;b&gt;Multi-Modal Input&lt;/b&gt;&lt;br&gt;MRI, CT, CXR, US &amp;amp; MG&lt;br&gt;2D &amp;amp; 2.5D slice slabs" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#F0FDF4;strokeColor=#86EFAC;fontFamily=Inter,Helvetica,Arial,sans-serif;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="358" y="774" width="270" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="cap3" value="&lt;b&gt;Multi-Task Learning&lt;/b&gt;&lt;br&gt;Joint Segmentation (0.8465 Dice)&lt;br&gt;&amp;amp; Classification (0.9593 AUROC)" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FAF5FF;strokeColor=#D8B4FE;fontFamily=Inter,Helvetica,Arial,sans-serif;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="652" y="774" width="270" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="cap4" value="&lt;b&gt;Sparse MoE &amp;amp; LoRA&lt;/b&gt;&lt;br&gt;Prompt-conditioned 4 experts&lt;br&gt;(top-2 routing) + ConvNeXt-LoRA" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#ECFEFF;strokeColor=#67E8F9;fontFamily=Inter,Helvetica,Arial,sans-serif;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="946" y="774" width="270" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="cap5" value="&lt;b&gt;Safety First&lt;/b&gt;&lt;br&gt;Temperature Scaling + MC2&lt;br&gt;92.51% coverage &amp;amp; [ABSTAIN]" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFF7ED;strokeColor=#FDBA74;fontFamily=Inter,Helvetica,Arial,sans-serif;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="1240" y="774" width="270" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="cap6" value="&lt;b&gt;Zero Patient Leakage&lt;/b&gt;&lt;br&gt;3,777 unique patients strictly&lt;br&gt;grouped by patient_id" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#94A3B8;fontFamily=Inter,Helvetica,Arial,sans-serif;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="1534" y="774" width="282" height="70" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

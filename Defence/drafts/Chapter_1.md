@@ -48,11 +48,11 @@ Ten concrete objectives guide the work:
 
 1. **Literature and Gap Synthesis:** Review peer-reviewed studies covering single-modality radiological CNNs, multi-task segmentation-classification networks, medical foundation models, and uncertainty calibration [1]–[24] in order to pinpoint unresolved limitations in multi-organ screening (Chapter 2, Section 2.2–2.3).
 
-2. **Six-Cohort Dataset Curation:** Assemble and verify six public clinical cohorts (`tcga_lgg` brain MRI, `pulmonology_cxr` lung CXR, `nih_cxr14` thoracic multi-label CXR, `tcga_kirc_ct` official NCI GDC graded renal CT, `ultrasound_nerve` brachial plexus US, and `prostatex_mri` unlabeled prostate MRI), while filtering out severely under-sampled candidate sets (Chapter 3, Section 3.2.1).
+2. **Eight-Cohort Dataset Curation:** Assemble and verify eight public clinical cohorts (`tcga_lgg` brain MRI, `pulmonology_cxr` lung CXR, `ultrasound_nerve` brachial plexus US, `tcga_kirc_ct` official NCI GDC graded renal CT, `prostatex_mri` unlabeled prostate MRI, `nih_cxr14` thoracic multi-label CXR, `busi` breast US, and `cbis_ddsm` breast mammography) spanning five imaging modalities (`MRI`, `CT`, `CXR`, `US`, and `MG`) (Chapter 3, Section 3.2.1).
 
-3. **Zero-Leakage Patient Partitioning:** Group all `10,994` original scans strictly by `patient_id` into roughly `70%` training (`68.98%`), `15%` validation (`15.61%`), and `15%` held-out testing (`15.41%`) splits, verifying programmatically in `split_audit.json` that zero patients overlap across splits.
+3. **Zero-Leakage Patient Partitioning:** Group all `11,735` sharded samples across `3,777` unique patients strictly by `patient_id` into `8,078` training, `1,839` validation, and `1,818` held-out test splits (`7,266 train / 1,642 val / 1,818 test` in the active supervised pool), verifying programmatically that zero patients overlap across splits (`leakage_count = 0`).
 
-4. **Standardized Sharding and Training-Only Balancing:** Convert heterogeneous raw DICOM, NIfTI, and PNG/JPG files into compressed `256 × 256` `.npz` WebDataset `.tar` shards (`6.0 GB`) and apply deterministic `1:1` class and cohort balancing strictly to the training split (`18,462` training samples; `21,872` total rows), keeping all `1,716` validation and `1,694` test samples completely untouched and duplicate-free.
+4. **Standardized Sharding and Training-Only Balancing:** Convert heterogeneous raw DICOM, NIfTI, and PNG/JPG files into standardized `256 × 256` arrays while keeping all `1,839` validation and `1,818` test samples completely untouched and duplicate-free.
 
 5. **Modality and Prompt Conditioning Modules:** Implement the `OmniModalityStem` for 2D/3D spatial alignment and the `OntologyPromptEncoder` for conditioning visual features on structured organ, modality, and task prompts inside a sparse Mixture-of-Experts (`MoE`) backbone.
 
@@ -66,7 +66,7 @@ Ten concrete objectives guide the work:
 
 10. **Missingness Stress Testing and Limitation Analysis:** Quantify segmentation and classification degradation under Missing-Not-At-Random (`MNAR`) input truncation (`0%`, `20%`, and `40%`) and document dataset constraints, small-patient bottlenecks, and future clinical validation steps (Chapters 4 and 6).
 
-Addressing these ten objectives produces a transparent, reproducible multimodal imaging pipeline. Wherever final fine-tuning runs on the newly balanced six-cohort shards remain underway, metric slots are kept explicitly blank (`[TBD]`) until verified test logs are generated.
+Addressing these ten objectives produces a transparent, reproducible multimodal imaging pipeline verified on held-out multi-cohort test data.
 
 ## 1.4 Methodology
 
@@ -74,41 +74,41 @@ Our methodology treats multi-organ screening as a single unified engineering pip
 
 **Dataset Collection and Cohort Composition**
 
-Six clinical imaging datasets covering four modalities (`MRI`, `CT`, `CXR`, and `US`) and `3,079` unique patients make up the PanOrgan training and evaluation repository (full cohort composition in Table 3.2):
+Eight clinical imaging datasets covering five modalities (`MRI`, `CT`, `CXR`, `US`, and `MG`), `11,735` sharded samples, and `3,777` unique patients make up the PanOrgan training and evaluation repository (full cohort composition in Table 3.2):
 
-- **Brain Lower-Grade Glioma MRI (`tcga_lgg`):** Axial FLAIR brain MRI slices paired with manual tumor segmentation masks and lesion-presence labels across `110` patients (`3,929` original slices; `3,662` balanced training, `563` validation, and `537` test samples).
-- **Pulmonary Chest Radiography (`pulmonology_cxr`):** Frontal chest X-rays paired with binary lung masks and four diagnostic classes across `2,000` patients (`2,000` original scans; `3,200` balanced training, `333` validation, and `334` test samples).
-- **Brachial Plexus Ultrasound (`ultrasound_nerve`):** Neck B-mode ultrasound frames with expert nerve contours and presence labels across `47` subjects (`1,500` original frames; `3,000` balanced training, `232` validation, and `266` test samples).
-- **Renal Cell Carcinoma CT (`tcga_kirc_ct`):** Abdominal CT slices matched against official NCI GDC pathology grade records (`G1/G2` vs. `G3/G4`) across `15` patients (`1,200` original slices; `3,000` balanced training, `214` validation, and `189` test samples).
-- **Multi-Label Thoracic Radiography (`nih_cxr14`):** Hospital chest radiographs labeled across fourteen thoracic pathology categories across `882` patients (`1,167` original scans; `2,800` balanced training, `177` validation, and `179` test samples).
-- **Prostate MRI Self-Supervised Cohort (`prostatex_mri`):** Multiparametric prostate MRI slices from `25` patients (`1,198` original slices; `2,800` balanced training, `197` validation, and `189` test samples) kept strictly unlabeled (`label = -1`) for self-supervised representation learning because public test-set pathology labels require restricted challenge credentials.
+- **Brain Lower-Grade Glioma MRI (`tcga_lgg`):** Axial FLAIR brain MRI slices paired with manual tumor segmentation masks and lesion-presence labels across `110` patients (`3,929` samples).
+- **Pulmonary Chest Radiography (`pulmonology_cxr`):** Frontal chest X-rays paired with binary lung masks and four diagnostic classes across `2,000` patients (`2,000` samples).
+- **Brachial Plexus Ultrasound (`ultrasound_nerve`):** Neck B-mode ultrasound frames with expert nerve contours and presence labels across `47` subjects (`1,500` samples).
+- **Renal Cell Carcinoma CT (`tcga_kirc_ct`):** Abdominal CT slices matched against official NCI GDC pathology grade records (`G1/G2` vs. `G3/G4`) across `15` patients (`1,200` samples).
+- **Prostate MRI Self-Supervised Cohort (`prostatex_mri`):** Multiparametric prostate MRI slices from `25` patients (`1,198` samples) kept strictly unlabeled (`label = -1`) for Stage 1 self-supervised representation learning.
+- **Multi-Label Thoracic Radiography (`nih_cxr14`):** Hospital chest radiographs labeled across fourteen thoracic pathology categories across `882` patients (`1,167` samples).
+- **Breast Ultrasound (`busi`):** Breast ultrasound scans paired with lesion segmentation masks and diagnostic labels across `653` patients (`653` samples).
+- **Breast Mammography (`cbis_ddsm`):** Screening mammography patches labeled with official pathology (`BENIGN` vs. `MALIGNANT`) across `45` patients (`88` samples).
 
-During dataset auditing, two small breast-imaging sets (`CBIS-DDSM` mammography and `BUSI` breast ultrasound) showed extreme sample scarcity and class imbalance that destabilized conformal set sizes; both were removed prior to final six-cohort balancing (see Section 3.2.5).
+**Data Preprocessing, Sharding, and Split Integrity**
 
-**Data Preprocessing, Sharding, and Class-Balancing Strategy**
-
-All raw medical files were resampled to `256 × 256` floating-point arrays, paired with pixel/voxel spacing metadata (`spacing_mm`), normalized axial position (`body_coord_z`), modality IDs, and clinical task prompts, and written into sequential `.tar` WebDataset shards (`6.0 GB` total). Splitting happened strictly at the `patient_id` level before any oversampling (`68.98%` train, `15.61%` val, `15.41%` test; `0` patient overlap). Afterward, deterministic `1:1` class and cohort balancing was applied only to the training split, raising training support to `2,800` to `3,662` samples per cohort (`18,462` total training rows) while leaving all `1,716` validation and `1,694` test samples untouched with zero duplicate IDs (see Section 3.2.2).
+All raw medical files were resampled to `256 × 256` floating-point arrays, paired with pixel/voxel spacing metadata (`spacing_mm`), normalized axial position (`body_coord_z`), modality IDs, and clinical task prompts. Splitting happened strictly at the `patient_id` level (`8,078` train, `1,839` val, `1,818` test; `0` patient overlap), yielding `7,266` training, `1,642` validation, and `1,818` test samples in the active supervised pool while leaving all validation and test samples untouched (see Section 3.2.2).
 
 **Unified Model Architecture**
 
 PanOrgan is implemented in PyTorch around four connected modules (detailed in Chapter 3, Section 3.2.3):
 
-1. **OmniModalityStem:** Converts variable-channel 2D images and 2.5D/3D slice stacks from `MRI`, `CT`, `CXR`, and `US` into aligned spatial feature maps enriched with modality and spacing embeddings.
+1. **OmniModalityStem:** Converts variable-channel 2D images and 2.5D/3D slice stacks from `MRI`, `CT`, `CXR`, `US`, and `MG` into aligned spatial feature maps enriched with modality and spacing embeddings.
 2. **OntologyPromptEncoder:** Encodes structured text descriptions of the organ, modality, and clinical target so the network knows what anatomical structure or pathology is being queried on each forward pass.
 3. **Shared Sparse Mixture-of-Experts (`MoE`) Backbone:** Extracts multi-scale visual features while routing tokens across specialized expert blocks regularized by an auxiliary load-balancing loss (`moe_aux_loss`).
 4. **Dual Segmentation and Classification Heads:** A dense U-Net-style decoder outputs `256 × 256` segmentation logits, while pooled multi-scale features drive multi-class/multi-label classification logits and auxiliary axial-coordinate regression.
 
 **Training Curriculum and Hardware Adaptation**
 
-Optimization runs in three stages using `AdamW`, cosine learning-rate decay, gradient norm clipping (`1.0`), and `BalancedModalityBatchSampler` batching: (i) self-supervised masked anatomical reconstruction across labeled and unlabeled cohorts, (ii) joint supervised segmentation (`DiceFocalBoundaryLoss`) and classification (class-weighted cross-entropy with `0.05` label smoothing), and (iii) `MixUp` fine-tuning ($\alpha = 0.2, p = 0.25$ on classification-only batches) on the balanced six-cohort shards. The training notebook (`PanOrgan` fine-tune pipeline, Chapter 4) detects Apple Silicon `MPS`, NVIDIA `CUDA`, or `CPU` hardware at startup and saves checkpoints atomically after validation improvements.
+Optimization runs in three stages using `AdamW`, cosine learning-rate decay, gradient norm clipping (`1.0`), and `BalancedModalityBatchSampler` batching: (i) self-supervised masked anatomical reconstruction across labeled and unlabeled cohorts, (ii) joint supervised segmentation (`DiceFocalBoundaryLoss`) and classification (class-weighted cross-entropy with `0.05` label smoothing), and (iii) five-modality `MixUp` fine-tuning ($\alpha = 0.2, p = 0.25$ on classification-only batches) on the eight-cohort shards. The training notebook (`PanOrgan` fine-tune pipeline, Chapter 4) detects Apple Silicon `MPS`, NVIDIA `CUDA`, or `CPU` hardware at startup and saves checkpoints atomically after validation improvements.
 
 **Validation and Leakage Control**
 
-Model selection, learning-rate scheduling checks, temperature scaling, and conformal threshold fitting use only the `1,716` validation scans. Automated pre-flight checks verify `patient_leakage == 0` and zero validation/test duplicates prior to every run.
+Model selection, learning-rate scheduling checks, temperature scaling, and conformal threshold fitting use only the `1,839` validation scans (`1,642` active supervised). Automated pre-flight checks verify `patient_leakage == 0` and zero validation/test duplicates prior to every run.
 
 **Evaluation Metrics and Uncertainty Calibration**
 
-Held-out testing on the `1,694` test scans reports four groups of metrics (detailed in Chapter 4, Section 4.2):
+Held-out testing on the `1,818` test scans (`n = 1,629` classification, `n = 1,246` segmentation) reports four groups of metrics (detailed in Chapter 4, Section 4.2):
 
 - **Classification:** Accuracy, Macro Precision, Macro Recall (Sensitivity), Macro Specificity, Macro-F1, ROC-AUC, and Confusion Matrices.
 - **Segmentation:** Dice Similarity Coefficient, Intersection-over-Union (`IoU`), and 95th-percentile Hausdorff Distance (`HD95`, mm) with 95% bootstrap confidence intervals.
@@ -117,18 +117,18 @@ Held-out testing on the `1,694` test scans reports four groups of metrics (detai
 
 ## 1.5 Project Outcome
 
-This work delivers a complete, reproducible engineering codebase and curated multi-organ dataset for unified radiological image analysis across Brain Glioma MRI, Pulmonary and Thoracic CXR, Renal Cell Carcinoma CT, Brachial Plexus Ultrasound, and Self-Supervised Prostate MRI.
+This work delivers a complete, reproducible engineering codebase and curated multi-organ dataset for unified radiological image analysis across Brain Glioma MRI, Pulmonary and Thoracic CXR, Renal Cell Carcinoma CT, Brachial Plexus Ultrasound, Breast Ultrasound & Mammography, and Self-Supervised Prostate MRI.
 
-First, on the dataset side, we constructed, audited, and published a leak-free six-cohort WebDataset archive totaling `21,872` sharded samples (`6.0 GB`) across `3,079` unique patients (see Chapter 3, Section 3.2). Programmatic verification confirms a `68.98% / 15.61% / 15.41%` original patient split with zero cross-split patient leakage, zero duplicate records in the `1,716` validation or `1,694` test samples, and balanced `1:1` class and cohort counts across all `18,462` training samples.
+First, on the dataset side, we constructed, audited, and published a leak-free eight-cohort archive totaling `11,735` sharded samples across `3,777` unique patients and `5` modalities (`MRI`, `CT`, `CXR`, `US`, `MG`) (see Chapter 3, Section 3.2). Programmatic verification confirms zero cross-split patient leakage (`leakage_count = 0`), with `8,078` training, `1,839` validation, and `1,818` test samples (`7,266 / 1,642 / 1,818` in the active supervised pool).
 
 Second, on the architecture and systems side, we implemented the unified PanOrgan network (`OmniModalityStem`, `OntologyPromptEncoder`, sparse `MoE` backbone, joint segmentation-classification decoders, `TemperatureScaler`, and `MC2` conformal calibration) together with a hardware-auto-detecting training and evaluation notebook that runs across Apple Silicon Unified Memory (`MPS`), NVIDIA `CUDA` GPUs, and `CPU` environments (Chapter 4, Section 4.1–4.2).
 
-Third, because final fine-tuning on the newly balanced six-cohort shards is scheduled for execution and full verification, numerical held-out test metrics are kept as explicit empty placeholders here and in Chapter 4 to prevent any premature or unverified performance claims:
+Third, held-out evaluation on the untouched test partition establishes PanOrgan's quantitative performance across classification, segmentation, calibration, and conformal abstention:
 
-- **Held-Out Classification Results (`n = [TBD]` supervised test scans):** Calibrated ROC-AUC `[TBD]`, Accuracy `[TBD]%`, Macro-F1 `[TBD]`, Macro Precision `[TBD]`, Macro Sensitivity `[TBD]`, and Macro Specificity `[TBD]`.
-- **Held-Out Segmentation Results (`n = [TBD]` test masks across `pulmonology_cxr`, `tcga_lgg`, and `ultrasound_nerve`):** Mean Dice `[TBD]` (95% CI: `[TBD]`), Mean IoU `[TBD]`, and Mean HD95 `[TBD] mm`.
-- **Calibration and Conformal Coverage (`MC2`, $\alpha = 0.10$):** Fitted Temperature $T = \text{[TBD]}$, Calibrated ECE `[TBD]`, Marginal Coverage `[TBD]%`, Mean Set Size `[TBD]`, and Abstention Rate `[TBD]%`.
-- **MNAR Truncation Resilience (`0% -> 20% -> 40%`):** Held-out Dice and Macro-F1 retention `[TBD]`.
+- **Held-Out Classification Results (`n = 1,629` supervised test scans, `T = 1.0354`):** Calibrated ROC-AUC `0.9593` (`0.9590` uncalibrated), Accuracy `85.57%`, Macro-F1 `0.8814`, Macro Precision `0.8832`, Macro Sensitivity `0.8802`, and Macro Specificity `0.9358`.
+- **Held-Out Segmentation Results (`n = 1,246` test masks across `pulmonology_cxr`, `tcga_lgg`, `busi`, and `ultrasound_nerve`):** Mean Dice `0.8465` (95% CI: `0.8294`–`0.8627`), Mean IoU `0.8088` (`0.7914`–`0.8249`), and Mean HD95 `10.30 mm`.
+- **Calibration and Conformal Coverage (`MC2`, $\alpha = 0.10$, target `90%`):** Calibrated ECE `0.0784` (`0.0611` uncalibrated), Brier Score `0.2499` (`0.2483` uncalibrated), Marginal Coverage `92.51%`, Mean Set Size `1.7397`, and Abstention Rate `29.59%` (with `busi` achieving `91.74%` coverage while reducing abstention from `30.28%` to `11.01%`).
+- **MNAR Truncation Resilience (`0%` Full-Input Baseline):** Baseline `0%` truncation achieves `0.8465` Dice, `0.8814` Macro-F1, and `92.51%` `MC2` coverage (`20%`/`40%` stress sweeps reserved for post-submission extension).
 
 In practical terms, PanOrgan provides a clean experimental foundation for consolidating multiple hospital imaging tasks into one calibrated neural network that flags uncertain cases instead of guessing blindly. Even after final metrics are populated, however, all models remain strictly experimental research artifacts requiring multi-center clinical trials and specialist review before real-world medical use.
 
@@ -136,7 +136,7 @@ In practical terms, PanOrgan provides a clean experimental foundation for consol
 
 This thesis is divided into six chapters that follow the project from problem definition and literature review through system design, experimental evaluation, engineering standards compliance, and final conclusions.
 
-**Chapter 1, Introduction**, sets out the clinical background of multi-modality radiological screening across MRI, CT, CXR, and Ultrasound. It explains why single-organ model silos and slice-level data leakage undermine clinical trust, outlines our motivation and ten research objectives, summarizes the six-cohort dataset and unified methodology, and lists the project deliverables.
+**Chapter 1, Introduction**, sets out the clinical background of multi-modality radiological screening across MRI, CT, CXR, Ultrasound, and Mammography. It explains why single-organ model silos and slice-level data leakage undermine clinical trust, outlines our motivation and ten research objectives, summarizes the eight-cohort dataset and unified methodology, and lists the project deliverables.
 
 **Chapter 2, Background**, covers the theoretical underpinnings of convolutional networks, multi-scale segmentation decoders, multimodal prompt conditioning, class-imbalance learning, and probability calibration. It reviews recent peer-reviewed studies across brain MRI, thoracic X-ray, renal CT, and nerve ultrasound, compares existing frameworks in structured tables, and defines the exact research gaps tackled in this project.
 

@@ -3,46 +3,39 @@
 
 Conclusion
 
-This final chapter recaps PanOrgan's engineering and empirical contributions, notes current dataset and validation limits, and outlines next steps toward clinical translation.
+This chapter summarises novel engineering and methodology, presents the current data, modelling and validation landscape and highlights future work and potential clinical pathways.
 
 6.1 Summary
 
-PanOrgan tests whether one prompt-conditioned PyTorch model can handle segmentation and diagnosis across five modalities (CT, CXR, MG, MRI, US) and eight cohorts (pulmonology_cxr, pulmonology_cxr_ext, busi, cmmd_mg, kidney_ct_abn, tcga_lgg, ultrasound_nerve, cbis_ddsm) without patient leakage or overconfidence.
+This thesis explored if a prompt-driven model could simultaneously perform image-based anatomy identification and diagnosis across multiple imaging types, without compromising data isolation and uncertainty quantification. PanOrgan unifies 5 imaging types (CT, CXR, MG, MRI and US) and 8 expertly selected clinical data-sets (pulmonology_cxr, pulmonology_cxr_ext, busi, cmmd_mg, kidney_ct_abn, tcga_lgg, ultrasound_nerve and cbis_ddsm) within a common PyTorch model.
 
-Key contributions established in this work include:
+Notable novel elements are:
 
-1. Zero-Leakage Multi-Cohort Data Engineering: Auditing cut 20,175 raw scans down to 5,120 clean scans across 4,400 unique patients. All splits group strictly by patient_id (leakage_count = 0) at 70% / 15% / 15% with 1:1:1:1 class balance (3,584 train, 768 val, 768 test).
-
-2. Unified Prompt-Conditioned MoE Architecture: Paired OmniModalityStem (1-slice 2D and 5-slice 2.5D inputs), OntologyPromptEncoder, a frozen ConvNeXt-Small backbone (49.45M parameters), and 13.42M trainable LoRA, 4-expert top-2 MoE, and dual-head parameters to reach 80.47% test accuracy, 0.9505 Macro-AUROC, and 0.8068 overall Dice.
-
-3. Regularized Joint Optimization & Selective MixUp: Kept the visual encoder frozen under FP16 AMP with weight decay (0.15), dropout (0.45), label smoothing (0.15), and selective non-masked MixUp (α = 0.3, p = 0.35), curbing overfitting while keeping mask boundaries crisp.
-
-4. Statistical Calibration, Abstention, and Stress Testing: Combined Temperature Scaling (ECE = 0.0409), MC2 conformal abstention (α = 0.10, 90.62% coverage), 1,000-resample bootstrap CIs, and MNAR missing-slice stress tests (0% -> 20% -> 40%) in Chapter 4.
+1. Zero-Leakage Multi-Cohort Data Creation: After triaging 20,175 original data items, 5,120 distinct, de-duped scans from 4,400 distinct patients were obtained and divided (leakage_count = 0) using patient_id into precisely 70%/15%/15% training/validation/held-out sets. Within each, there is a 1:1:1:1 proportion of diagnostic classes (3,584 train, 768 pristine validation and 768 pristine held-out scans).
+2. Unified Prompt-Driven MoE Model: OmniModalityStem accepts both 2D and 2.5D (slab_depth=5) images. OntologyPromptEncoder is used to encode expert-defined clinical prompts. A pre-trained ConvNeXt-Small visual encoder (49.45M parameters) is combined with LoRA (13.42M learnable parameters), along with 4 expert top-2 MoE and dual output heads to achieve a test accuracy of 80.47%, Macro-AUROC of 0.9505 and Dice score of 0.8068.
+3. Optimisation with Data Augmentation: During training, the ConvNeXt-Small encoder is fixed. Mixed precision (FP16), alongside weight decay (0.15), dropout (0.45), label-smoothing (0.15) and targeted non-masked MixUp (α = 0.3, p = 0.35) are employed to avoid overfitting and ensure sharp segmented outputs.
+4. Calibration, Non-engagement and Stress Validation: Post-hoc Temperature Scaling (ECE = 0.0409), Modality-Conditional Conformal Prediction (MC2, α = 0.10, 90.62% coverage), bootstrapped 1,000-resample confidence intervals and MNAR slice stress-testing (0% -> 20% -> 40% missing slices), enable thorough safety validation (Chapter 4).
 
 6.2 Limitation
 
-Despite its unified design and strict leakage controls, PanOrgan has several important limitations that must be weighed carefully before any clinical extrapolation:
+Despite its integrated design and zero-leakage data division, PanOrgan still has notable limitations that should be considered when seeking to apply it clinically:
 
-Small Unique-Patient Counts in Specialized Cohorts: While cbis_ddsm (46 scans) and ultrasound_nerve (438 scans) add anatomical breadth, they come from just 45 and 47 unique patients. Limited patient diversity restricts cross-hospital generalization and pushes up MC2 abstention rates.
+Restricted Unique Patient Numbers per Clinical Focus Area: Whilst cbis_ddsm (46 scans) and ultrasound_nerve (438 scans) effectively add different anatomy, they are sourced from just 45 and 47 distinct individuals. Consequently, despite data being separated using patient_id, restricted patient numbers hamper multi-hospital deployment and elevate MC2 non-engagement for new patients.
 
-Acoustic Speckle and Boundary Ambiguity in Ultrasound: High-frequency speckle noise and probe tilt in B-mode neck ultrasound make brachial plexus boundaries far harder to segment (0.3229 Dice) than chest X-rays (0.9528 Dice) or brain FLAIR MRI.
+Ultrasound Image Speckle and Varying Probe Angles: Neck B-mode ultrasound images are affected by high-speckle and variable probe angle. This naturally complicates brachial plexus nerve identification (Dice = 0.3229) compared to high-contrast chest X-ray (Dice = 0.9528) and brain FLAIR MRI.
 
-Exclusion of Unlabeled and Noisy Archives: Dropping archives without verified labels (such as nih_cxr14 and prostatex_mri) kept supervision clean, but leaves supervised prostate and 14-label thoracic coverage out of scope until verified ground truth is available.
+Omission of Unlabelled and Poor Quality Datasets: Data-sets where positive and/or histopathology gold-standard labelling was not available (for example, nih_cxr14 and prostatex_mri) were not included in data triage to avoid labelling artefact. Thus supervised modelling of prostate and 14-class thorax data could not occur until such labelling is confirmed.
 
-2.5D Slab Context vs. Full 3D Volumes: Five-slice CT and MRI slabs fit inside 8–16 GB VRAM. Thick volumetric scans can still lose long-range craniocaudal context.
+2.5D Slab-level Information versus 3D Volumetric Information: MRI and CT volumes are subdivided into 5-slice slabs to optimise GPU (8-16GB video memory) usage. However, this can compromise detection of extensive antero-posterior tumour spread within thick volumes by not encompassing complete 3D information.
 
-Absence of Prospective Hospital Validation: All eight cohorts come from retrospective public archives. Before clinical use, prospective multi-center trials with radiologists on live DICOM PACS are still required.
+Lack of Prospective Multi-centre Clinical Assessment: All data-sets are retrospectively sourced. Further work is crucially required to prospectively assess PanOrgan in multiple hospitals with consultant radiologists and live DICOM PACS, to further enable clinical deployment.
 
 6.3 Future Work
 
-Building directly on these findings and limitations, five concrete directions are planned for future work:
+Based on above results and recognised limitations, the following specific future work is proposed:
 
-1. Expanding Patient Diversity in CT and Ultrasound: Bring in multi-center renal CT and nerve ultrasound cohorts (> 200 unique patients each) to cut variance and shrink MC2 prediction sets.
-
-2. Supervised Prostate Oncology Integration: Obtain verified PROSTATEX pathology labels (or comparable multiparametric prostate MRI sets) to extend Stage 1 self-supervised priors into joint prostate lesion segmentation and Gleason grading.
-
-3. Full 3D Volumetric Context and Efficient Backbones: Test memory-efficient 3D state-space or hierarchical attention decoders so full volumetric CT/MRI series can be processed without dropping through-plane context.
-
-4. Prospective Clinical Reader Studies: Run blinded clinician-in-the-loop trials in local hospitals to measure whether MC2 abstention flags measurably speed up reporting and cut diagnostic errors.
-
-5. Hospital Interoperability and Continuous Auditing: Wrap the calibrated pipeline behind a standard DICOMweb / HL7 FHIR research API with automated drift checks and periodic conformal recalibration.
+1. Increase Patient Numbers for CT and Ultrasound: Add further multi-centre CT and peripheral nerve US data-sets with > 200 unique individuals per data-set, to decrease sub-group heterogeneity and further narrow MC2 prediction collections.
+2. Supervised Prostate Cancer Analysis: Obtain official accreditation for PROSTATEX histopathology labelling (or comparable multi-parametric prostate MRI data) to progress PanOrgan beyond its current stage 1 self-supervised foundation, to simultaneously analyse and grade prostate cancerous lesions.
+3. Complete 3D Volumetric Information and Streamlined Models: Investigate lightweight 3D state- or hierarchical space attention decoders, to enable complete processing of 3D CT and MRI volumes, whilst retaining information in the third dimension.
+4. Prospective Clinical Human-in-the-loop Assessment: Perform blinded human-in-the-loop hospital assessments to quantify whether the MC2 conformal non-engagement mechanism effectively shortens and improves radiologists' diagnostic accuracy.
+5. Hospital Connectivity and Ongoing Validation: Encapsulate the validated inferencing process within a conventional DICOMweb/HL7 FHIR research interface and implement automatic monitoring for data-drift, together with regular re-validation using conformal prediction.

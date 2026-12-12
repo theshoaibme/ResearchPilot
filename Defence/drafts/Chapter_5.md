@@ -3,57 +3,57 @@
 
 Engineering Standards and Design Challenges
 
-Here we evaluate PanOrgan against formal engineering standards, ethical and societal responsibilities, project budgets, and accreditation criteria. Building on Chapters 3 and 4, we document the software, hardware, and communication standards used, compare academic versus scaled pilot budgets, and map our work to Washington Accord / BAETE Complex Engineering Problem (EP), Knowledge Profile (K), Engineering Activity (EA), and Program Outcome (PO) matrices.
+This chapter details the software, hardware and communications standards, and the defining characteristics of a Complex Engineering Problem for the PanOrgan system. Building on the system and assessment procedures described in Chapters 3 and 4, specification of the software, hardware and communications used in the system is detailed. Budgets for academic and large scale cloud / hospital implementations are analysed and the PanOrgan system is related to the Washington Accord / BAETE criteria for a Complex Engineering Problem, including the Knowledge Profile (K), Engineering Activity (EA), and Program Outcomes (PO).
 
 5.1 Compliance with the Standards
 
-Reproducible medical AI depends on clear software, hardware, and data-exchange standards so manifests stay auditable and code runs reliably across local and cloud machines.
+Standards are utilised to ensure a re-usable multi-modality medical imaging system. Standards are used to both allow data provenance tracking and to facilitate re-usability of scripts for both local and cloud-based accelerators. System outputs can then seamlessly feed into further research activities.
 
 5.1.1 Software Standards
 
-PanOrgan follows ISO/IEC 25010 for software quality (suitability, reliability, maintainability, portability) and ISO/IEC 12207 for life-cycle management. All Python modules use PEP 8 formatting, seed = 42, and schema-enforced Apache Parquet manifests.
+PanOrgan complies with ISO/IEC 25010 for assessing software quality (functionality, reliability, serviceability and portability) and ISO/IEC 12207 for managing a systematic software development lifecycle (involving data ingestion, model training, assessment and documentation). Python scripts comply with the PEP 8 coding standard. Reproducibility is ensured by fixing the random number seed (seed = 42). Data is additionally governed by schema definitions and is written in Apache Parquet format.
 
-Alternatives: We reviewed IEEE 829 and ISO/IEC 29119 for formal test documentation, but their heavy paperwork slows down iterative deep learning research.
+Alternatives: IEEE 829 and ISO/IEC 29119 describe software testing and testing documentation respectively. However, these require extensive documentation and are therefore less appropriate for exploratory deep learning work.
 
-Rationale: ISO/IEC 25010 and ISO/IEC 12207 provide rigorous quality assurance and reproducibility controls without slowing down modular PyTorch development.
+Rationale: ISO/IEC 25010 and ISO/IEC 12207 effectively regulate PanOrgan's software quality and re-usability, without hindering PyTorch based system development.
 
 5.1.2 Hardware Standards
 
-Runs executed on Apple Silicon (MPS) workstations and cloud NVIDIA CUDA GPUs (A100, L4, T4, P100) within IEC 62368-1 / IEC 60950 IT safety limits and PCIe / IEEE interconnect specs. Mixed precision (bfloat16 / float16 AMP on CUDA; float32 on MPS) plus gradient checkpointing keeps VRAM and thermals inside safe bounds.
+Apple Silicon (MPS) and cloud-based NVIDIA CUDA (A100, L4, T4 and P100) accelerators were used for training and assessment. Devices conformed to IEC 62368-1 and IEC 60950 IT apparatus safety standards together with PCIe and IEEE communication interface standards. Mixed precision computation (CUDA: bfloat16 / float16 AMP; MPS: float32) and gradient checkpointing ensure that device temperature and video RAM stays within safe operating levels.
 
-Alternatives: ISO 9241 (ergonomics of human-system interaction) addresses physical operator hardware rather than datacenter or workstation compute accelerators.
+Alternatives: ISO 9241 pertains to human-system interaction ergonomics and does not relate to datacentre/cloud or local hardware accelerators.
 
-Rationale: IEC 62368-1 / IEC 60950 directly govern electrical, thermal, and operational safety under sustained GPU workloads.
+Rationale: IEC 62368-1 and IEC 60950 effectively control the safety of devices (electrical, thermal and operationally) when continuously running GPUs.
 
 5.1.3 Communication Standards
 
-Dataset transfers, checkpoint downloads, and web artifacts run over HTTPS with TLS 1.2+ across local clients, GitHub, and Hugging Face Hub. Evaluation reports serialize to JSON (thesis_report), manifests use Apache Parquet, and raw clinical metadata keeps DICOM / NIfTI spacing (spacing_mm and body_coord_z).
+HTTPS using TLS 1.2+ secures data synchronisation, checkpoint access and online assessment outputs between local devices, GitHub and Hugging Face Hub. Structured assessment results are in JSON (thesis_report) format. Data splits are in Apache Parquet and raw medical data preserves image spacing (spacing_mm) and z body coordinate (body_coord_z) information as defined by the DICOM and NIfTI data formats.
 
-Alternatives: Streaming protocols such as MQTT or WebSockets were considered, but PanOrgan processes discrete scan batches rather than continuous telemetry streams.
+Alternatives: Communication could also occur using communication protocols such as MQTT or WebSockets. However, since PanOrgan trains and assesses medical data in batch form, a constant stream of real-time data is not processed.
 
-Rationale: HTTPS/TLS paired with JSON and Parquet provides universal compatibility, strong transport security, and schema integrity across cloud and local environments.
+Rationale: HTTPS/TLS, alongside JSON and Parquet, offers broad cross-platform applicability. Communications are securely encrypted and data schemas are preserved equally in cloud and local settings.
 
 5.2 Impact on Society, Environment and Sustainability
 
 5.2.1 Impact on Life
 
-Hospital radiology queues keep growing while sub-specialty radiologists remain concentrated in major cities. Unifying brain MRI, chest X-ray, renal CT, breast mammography and ultrasound, and brachial plexus ultrasound in one calibrated tool shows how triage software can prioritize urgent studies. Because Modality-Conditional Conformal Prediction (MC2) flags uncertain scans for human review instead of guessing, PanOrgan stays anchored as a research decision-support aid.
+Radiology departments are currently experiencing rising diagnostic workloads and there is concentration of sub-specialist radiological expertise in large urban centres. By harmonising MRI of the brain, chest X-Ray, CT of kidneys, mammography and ultrasound for the breast and brachial plexus, PanOrgan illustrates how computer assisted triage can be utilised to appropriately prioritise scanning and improve reporting efficiency. Critically, Modality-Conditional Conformal Prediction (MC2) identifies ambiguous scans which must then be manually re-examined. This further emphasises that patient safety must be uncompromisingly upheld in research informed decision-making.
 
 5.2.2 Impact on Society & Environment
 
-One shared sparse MoE backbone across five modalities cuts redundant training, disk space, and GPU energy compared to five standalone pipelines. Freezing ConvNeXt-Small (49.45M parameters) and training just 13.42M LoRA, MoE, and head parameters in FP16 lowers electricity use even more.
+Aggregating data from five medical imaging modalities onto a common, lightweight Mixture-of-Experts (MoE) system minimises duplication of model training, together with the associated data and GPU power demands, when compared to training and maintaining five individual single-organ systems. Further, by locking the ConvNeXt-Small encoder (49.45M parameters), and fine-tuning only 13.42M parameters of the LoRA, MoE and head sections (all in FP16 mixed precision), overall computational hours and energy use is further reduced.
 
 5.2.3 Ethical Aspects
 
-All eight cohorts (pulmonology_cxr, pulmonology_cxr_ext, busi, cmmd_mg, kidney_ct_abn, tcga_lgg, ultrasound_nerve, and cbis_ddsm) come from de-identified public archives with zero personal identifiers stored. Patient-level splitting (leakage_count = 0) and untouched validation/test folds (768 scans each) protect scientific integrity, noisy cohorts were filtered out, and PanOrgan is explicitly scoped as an academic prototype rather than a clinical device.
+The eight medical imaging data cohorts included in PanOrgan (pulmonology_cxr, pulmonology_cxr_ext, busi, cmmd_mg, kidney_ct_abn, tcga_lgg, ultrasound_nerve and cbis_ddsm) all originate from anonymised, publicly available medical data. No patient-specific information is retained. To ensure research integrity, cohort division is strictly adhered to (leakage_count = 0). Furthermore, validation and test cohorts remain wholly untouched (comprising 768 scans each). Noisy and unlabelled cohorts were also removed during data examination. Moreover, although PanOrgan is clearly defined as academic research prototyping, it has not been authorised for independent clinical diagnostic usage.
 
 5.2.4 Sustainability Plan
 
-All configs, scripts, Parquet audits, and notebooks are version-controlled, while the 5,120-scan dataset (3.32 GB) and weights sit publicly on Hugging Face Hub. Because OmniModalityStem and OntologyPromptEncoder are modular, future researchers can plug in new cohorts without rewriting the backbone.
+PanOrgan is sustainable for both academic and engineering pursuits. System configuration files, training scripts, Parquet data split audit logs and cloud ready notebooks are all version controlled. Additionally, the manually selected eight-cohort data set (5,120 clean scans, 3.32GB), together with trained model weights, are openly available on Hugging Face Hub to enable repeatable comparative assessment. The system's OmniModalityStem and OntologyPromptEncoder architecture can easily accommodate new medical imaging data cohorts and modalities, without needing to re-engineer the system core.
 
 5.3 Project Management and Financial Analysis
 
-The project ran across six phases over 16 weeks (Section 3.3), leaning on open-source tools and free academic cloud GPUs to keep costs low. Table 5.1 contrasts our actual academic spend (Option A) with a scaled cloud/hospital pilot estimate (Option B) in Bangladeshi Taka (BDT).
+Six project stages were followed (Section 3.3). Open-source software, along with academic and free-grade cloud-computing resources were largely utilised to minimise out-of-pocket costs. Table 5.1 contrasts an actual academic development budget (Option A) with an estimated large scale cloud and/or hospital implementation budget (Option B). Budgets are expressed in Bangladeshi Taka (BDT).
 
 Table 5.1: Budget Required: Option A (Academic Development) and Option B (Scaled Pilot Deployment).
 
@@ -69,17 +69,17 @@ Table 5.1: Budget Required: Option A (Academic Development) and Option B (Scaled
 | Total Cost | BDT 10,000 | BDT 50,000 | A | Strict <= BDT 50,000 budget ceiling with cost-effective academic execution |
 
 
-We chose Option A (BDT 10,000) for the thesis because free academic GPUs and open-source libraries handled full eight-cohort training and MC2/MNAR testing well below the BDT 50,000 cap. Option B (BDT 50,000 maximum) maps out a lean pilot infrastructure budget within that same ceiling.
+Given that open-source resources and academic GPU allocations allow complete eight-cohort model training and MC2 / MNAR assessment to be conducted within the BDT 50,000 budget maximum, Option A (BDT 10,000) was chosen for thesis development. Option B (maximum BDT 50,000) defines a frugal large-scale implementation budget suitable for multi-cohort assessment, again within the BDT 50,000 project budget limit.
 
-Value and Sustainability Model: Even as non-commercial academic work, PanOrgan gives researchers an open multimodal benchmark, clean codebase, and modular design for future hospital cohorts.
+Value and Sustainability Model: Despite being purely academic and non-commercial in nature, PanOrgan generates transferable value by facilitating open-source multi-modality assessment, facilitating academic radiology research collaboration and enabling easy system expansion to incorporate novel hospital medical imaging data cohorts.
 
 5.4 Complex Engineering Problem
 
-Solving modality heterogeneity, patient-level leakage, class skew, and conformal abstention inside one network meets the criteria for a Complex Engineering Problem (CEP) under BAETE and Washington Accord standards.
+Creation of an integrative, multi-organ medical imaging system capable of resolving modality diversity, cohort division integrity, extreme class-imbalance and appropriately exercising judgement constitutes a Complex Engineering Problem (CEP), as recognised by BAETE and Washington Accord accreditations.
 
 5.4.1 Complex Problem Solving
 
-Table 5.2 maps PanOrgan to the seven Washington Accord Complex Engineering Problem attributes (EP1–EP7).
+Table 5.2 illustrates how PanOrgan relates to the seven Washington Accord CEP criteria (EP1 to EP7).
 
 Table 5.2: Mapping with Complex Engineering Problem (EP1–EP7).
 
@@ -87,18 +87,18 @@ Table 5.2: Mapping with Complex Engineering Problem (EP1–EP7).
 | EP1 | EP2 | EP3 | EP4 | EP5 | EP6 | EP7 |
 | --- | --- | --- | --- | --- | --- | --- |
 | Depth of Knowledge | Range of Conflicting Requirements | Depth of Analysis | Familiarity of Issues | Extent of Applicable Codes | Extent of Stakeholder Involvement | Interdependence |
-| ✓ | ✓ | ✓ | ✓ |  |  |  |
+| ✓ | ✓ | ✓ | ✓ | | | |
 
 
-EP1 (Depth of Knowledge Required): Combines multi-scale vision backbones (frozen ConvNeXt-Small), LoRA adaptation, sparse Mixture-of-Experts (MoE) routing, composite segmentation losses (DiceFocalBoundaryLoss), selective non-masked MixUp, and finite-sample Conformal Prediction (MC2).
+EP1 (Depth of Knowledge): PanOrgan incorporates expert knowledge of multi-scale visualisation system components (frozen ConvNeXt-Small), efficient parameter fine-tuning (LoRA), sparse MoE, compound segmentation loss functions (DiceFocalBoundaryLoss), controlled non-masked MixUp and finite sample Conformal Prediction (MC2).
 
-EP2 (Range of Conflicting Requirements): Balances five distinct imaging physics domains (CT, CXR, MG, MRI, US) without negative transfer, enforces 1:1:1:1 balance (3,584 train / 768 val / 768 test) with zero patient leakage, and fits inside 8–16 GB VRAM via frozen-backbone LoRA and FP16 AMP.
+EP2 (Range of Conflicting Requirements): There is need to simultaneously satisfy several requirements. Firstly, different medical imaging physics types (CT, CXR, MG, MRI and US) must be represented in a shared manner without adverse cross-modal influence. Secondly, an accurate 1:1:1:1 train/validation/test cohort division (3584/768/768 scans) must be realised without inter-split patient leakage. Finally, the system must utilise frozen backbone LoRA and FP16 AMP to operate within an 8-16GB GPU memory capacity.
 
-EP3 (Depth of Analysis Required): Goes beyond top-1 accuracy to report 1,000-iteration bootstrap CIs, ECE and Brier calibration, MC2 per-modality coverage and abstention, and MNAR truncation tests (0% -> 20% -> 40%).
+EP3 (Depth of Analysis): Assessment involves more than just top-1 accuracy and includes 1000-resample bootstrapping confidence intervals, ECE and Brier scores, MC2 modality-wise coverage and judgement rates together with MNAR slice-cropping stress testing (0% -> 20% -> 40%).
 
-EP4 (Familiarity of Issues): Unifying eight cohorts across five modalities (pulmonology_cxr, pulmonology_cxr_ext, busi, cmmd_mg, kidney_ct_abn, tcga_lgg, ultrasound_nerve, and cbis_ddsm) with strict 1:1:1:1 balancing and tiny cohorts (46 scans in cbis_ddsm) cannot be solved with off-the-shelf single-organ scripts.
+EP4 (Familiarity of Issues): The challenge of coalescing eight dissimilar medical imaging cohorts (pulmonology_cxr, pulmonology_cxr_ext, busi, cmmd_mg, kidney_ct_abn, tcga_lgg, ultrasound_nerve and cbis_ddsm) under a precise 1:1:1:1 cohort division, and effectively addressing low cohort size (46 scans for cbis_ddsm), exceeds the capability of off-the-shelf single-organ medical imaging systems.
 
-Mapping with Knowledge Profile (K1–K8): Table 5.3 summarizes the Washington Accord knowledge categories applied in PanOrgan.
+Mapping to Knowledge Profile (K1-K8): Table 5.3 outlines the K categories utilised in PanOrgan's development.
 
 Table 5.3: Mapping with Knowledge Profile (K1–K8).
 
@@ -106,18 +106,18 @@ Table 5.3: Mapping with Knowledge Profile (K1–K8).
 | K1 | K2 | K3 | K4 | K5 | K6 | K7 | K8 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Natural Science | Mathematics | Engineering Fundamentals | Specialist Knowledge | Engineering Design | Engineering Practice | Comprehension | Research Literature |
-|  | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |
+| | ✓ | ✓ | ✓ | ✓ | | | ✓ |
 
 
-K2 (Mathematics & Statistics): Conformal quantile calibration (MC2), Temperature Scaling NLL optimization, ECE, Dice/HD95 metrics, and 1,000-resample bootstrap intervals.
+K2 (Mathematics & Statistics): MC2 Conformal quantile calibration, Temperature Scaling NLL optimisation, ECE, Dice and HD95 measurements and 1000-resample bootstrapped confidence intervals.
 
-K3 (Engineering Fundamentals): Deterministic Parquet data pipelines, patient_id graph/set disjointness verification, and hardware-adaptive AMP memory management.
+K3 (Engineering Fundamentals): Schema governed data processing, patient_id graph and set non-overlap confirmation and AMP memory optimisation, commensurate with device type.
 
-K4 (Specialist Knowledge): Deep multimodal representation learning (OmniModalityStem, OntologyPromptEncoder, sparse MoE, MixUp, and DiceFocalBoundaryLoss).
+K4 (Specialist Knowledge): Multi-modality deep learning (including OmniModalityStem and OntologyPromptEncoder), sparse MoE, non-masked MixUp and DiceFocalBoundaryLoss.
 
-K5 (Engineering Design): End-to-end modular system design uniting local MPS and cloud CUDA execution with atomic checkpoint recovery.
+K5 (Engineering Design): Integrated local MPS and cloud CUDA system design incorporating granular checkpoint restoration.
 
-K8 (Research Literature): Critical synthesis of medical segmentation, vision-language foundation models, and conformal prediction literature (Chapter 2).
+K8 (Research Literature): In-depth analysis of medical segmentation, vision-language foundational models and conformal prediction research (Chapter 2).
 
 5.4.2 Engineering Activities
 
@@ -127,18 +127,18 @@ Table 5.4: Mapping with Complex Engineering Activities (EA1–EA5).
 | EA1 | EA2 | EA3 | EA4 | EA5 |
 | --- | --- | --- | --- | --- |
 | Range of Resources | Level of Interaction | Innovation | Consequences for Society & Environment | Familiarity |
-| ✓ |  | ✓ |  | ✓ |
+| ✓ | | ✓ | | ✓ |
 
 
-EA1 (Range of Resources): Coordinated DICOM, NIfTI, PNG, and .npz WebDataset shards alongside local Apple Silicon, cloud GPUs, and PyTorch/Hugging Face tooling.
+EA1 (Range of Resources): Diverse data sources (DICOM, NIfTI, PNG and .npz WebDataset data fragments), Apple Silicon and cloud GPU accelerators and open-source Hugging Face and PyTorch resources.
 
-EA3 (Innovation): Integrated prompt-conditioned sparse MoE multi-task learning with frozen-backbone LoRA, selective non-masked MixUp, MC2 abstention, and MNAR stress tests in one pipeline.
+EA3 (Innovation): Prompt guided sparse MoE multi-task learning, alongside frozen backbone LoRA fine-tuning, controlled non-masked MixUp, MC2 judgement provision and MNAR slice-cropping stress testing were innovatively integrated within a single system.
 
-EA5 (Familiarity & Management): Managed 16-week iterative milestones, automated leakage audits, and a BDT 10,000 actual spend under a BDT 50,000 ceiling with reproducible records.
+EA5 (Familiarity & Management): Engineering stages were effectively managed and data leakage audits were undertaken. Stringent cost controls were also maintained (actual expenditure: BDT 10,000, maximum budget: BDT 50,000). Comprehensive documentation was produced.
 
 5.5 PO-Wise Evidence Traceability Matrix
 
-Table 5.5 traces Program Outcomes (PO1–PO12) and Course Outcomes (CO) to concrete PanOrgan deliverables in this report.
+Table 5.5 demonstrates how Program Outcomes (PO1-PO12) and Course Outcomes are related to tangible PanOrgan outcomes detailed in this report.
 
 Table 5.5: PO-Wise Evidence Traceability Matrix.
 
@@ -161,4 +161,4 @@ Table 5.5: PO-Wise Evidence Traceability Matrix.
 
 5.6 Summary
 
-This chapter checked PanOrgan against ISO/IEC 25010, ISO/IEC 12207, IEC 62368-1, and HTTPS/TLS standards, reviewed societal, ethical, and environmental impacts, verified the BDT 10,000 budget, and mapped Washington Accord EP, K, EA, and PO criteria. Chapter 6 wraps up with overall conclusions, limitations, and future work.
+This chapter assessed the PanOrgan system in relation to software, hardware and communications standards (namely ISO/IEC 25010, ISO/IEC 12207, IEC 62368-1 and HTTPS/TLS). It analysed the societal, ethical and environmental impact of the system, compared the actual academic development expenditure (Option A) to a projected large scale cloud and/or hospital implementation budget (Option B) and provided comprehensive mapping of Washington Accord criteria for EP, K, EA and PO. Chapter 6 draws together thesis-wide contributions, recognises important limitations and proposes potential future areas for research.

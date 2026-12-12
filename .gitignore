@@ -102,3 +102,17 @@ Thumbs.db
 *.swp
 *.swo
 scratch/
+
+# ==========================================
+# Hugging Face Cache & TurnitinX Artifacts
+# ==========================================
+.hf_cache/
+**/.hf_cache/
+TurnitinX/.hf_cache/
+.cache/
+**/.cache/
+*.incomplete
+*.lock
+TurnitinX/downloads/
+TurnitinX/reports/
+Turnitin_Style_AI_Report.html

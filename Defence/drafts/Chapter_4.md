@@ -139,20 +139,35 @@ Table 4.5: Performance Under MNAR Input Truncation (0% -> 20% -> 40%).
 | 40% Missing | 0.7142 | 0.7435 | 74.74% | 87.24% | 25.52% |
 
 
+![Figure 4.7](../figures/Figure_4_7_Sec4_2_5_MNAR_Stress_Testing.png)
+
+Figure 4.7: Overall PanOrgan Performance and Robustness Under MNAR Missing-Slice Truncation (0%, 20%, and 40%).
+
 4.2.6 Comparative Analysis Against Single-Organ Baselines
 
-Table 4.6 compares PanOrgan with representative single-organ and universal baselines discussed in Chapter 2, in terms of both structure and performance.
+Table 4.6 compares PanOrgan with representative single-organ and universal baselines discussed in Chapter 2, in terms of both structure and performance. Figures 4.8 and 4.9 further visualize the six-metric quantitative comparison and structural capability matrix across these paradigms.
 
 Table 4.6: Structural and Metric Comparison with Prior Research Paradigms.
 
 
-| Framework / Study | Modalities Covered | Joint Seg + Cls | Zero Patient Leakage | Calibration + MC2 | MNAR Tested | Overall Dice / Macro-F1 |
-| --- | --- | --- | --- | --- | --- | --- |
-| Single-Organ U-Net / CNN [2], [5], [11] | 1 per model | No | Dataset-dependent | No | No | Domain-specific |
-| nnU-Net [13] | Separate per task | No (Seg only) | Dataset-dependent | No | No | Task-specific |
-| MedSAM [18] | Multi-modal | No (Box prompt Seg) | Cohort-dependent | No | No | Prompt-dependent |
-| PanOrgan (Proposed) | 5 Unified (CT, CXR, MG, MRI, US) | Yes (Dual Heads) | Yes (0 leaks) | Yes (α = 0.10) | Yes (0/20/40%) | 0.8068 / 0.8036 |
+| Framework / Study | Modalities Covered | Joint Seg + Cls | Prompt Mechanism | Zero Patient Leakage | Calibration + MC2 | Latency / Trainable Params | MNAR Tested | Overall Dice / Macro-F1 / AUROC |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Single-Organ U-Net / CNN [2], [5], [11] | 1 per model | No | None | Dataset-dependent | No | Separate per-organ models | No | Domain-specific |
+| CheXNet [12] | 1 (CXR only) | No (Cls only) | None | Patient-split | No | 121-layer DenseNet (~7M) | No | CXR Cls only |
+| nnU-Net [13] | Separate per task | No (Seg only) | None | Dataset-dependent | No | Separate per-task U-Nets | No | Task-specific |
+| BiomedCLIP [17] | Multi-modal | No (Cls / Retrieval) | Text prompt (zero-shot) | Pretraining-dependent | No | ViT-B + PubMedBERT | No | Retrieval / Cls only |
+| MedSAM [18] | Multi-modal | No (Seg only) | Manual Box / Point prompt | Cohort-dependent | No | ViT-B (~93M) | No | Prompt-dependent |
+| Conformal Medical AI [24], [37] | Task-specific | No (Cls only) | None | Split-dependent | Yes (Global CP) | Task-specific | No | Cls coverage only |
+| PanOrgan (Proposed) | 5 Unified (CT, CXR, MG, MRI, US) | Yes (Dual Heads) | Automated Clinical Text (OntologyPromptEncoder) | Yes (0 leaks) | Yes (ECE = 0.0409, MC2 α = 0.10, 90.62% cov.) | 97.81 ms/scan / 13.42M trainable (49.45M frozen) | Yes (0/20/40%) | 0.8068 / 0.8036 / 0.9505 |
 
+
+![Figure 4.8](../figures/Figure_4_8_Sec4_2_6_Baseline_Comparison_6Metrics.png)
+
+Figure 4.8: Six-Metric Quantitative Comparison of PanOrgan Against Single-Organ and Multimodal Baselines.
+
+![Figure 4.9](../figures/Figure_4_9_Sec4_2_6_Baseline_Capability_Matrix.png)
+
+Figure 4.9: Structural Capability Matrix Comparing PanOrgan with Prior Medical AI Frameworks.
 
 4.3 Results and Discussion
 

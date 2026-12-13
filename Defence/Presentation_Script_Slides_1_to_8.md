@@ -5,12 +5,12 @@
 ---
 
 ### **Slide 1 — Title Slide**
-> "Assalamu Alaikum. I am **MD. Shoaib Khan**, and my teammate is **Asmita Rahman**. Our project is supervised by **Dr. Md. Ali Hossain** and co-supervised by **Mayen Uddin Mojumder**. Today we are presenting our project: **'The Pan-Organ Diagnostic Paradigm: A High-Capacity Foundation Model for Multi-Modality Medical Screening.'**"
+> "Assalamu Alaikum. I am **MD. Shoaib Khan**, and my teammate is **Asmita Rahman**. Our project is supervised by **Dr. Md. Ali Hossain** and co-supervised by **Mayen Uddin Mojumder**. Today we are presenting our thesis project: **'The Pan-Organ Diagnostic Paradigm: A High-Capacity Foundation Model for Multi-Modality Medical Screening.'**"
 
 ---
 
 ### **Slide 2 — Outline**
-> "Here is our presentation outline. First, we will cover the Introduction, Objectives, Background Study, and Gap Analysis. Then we will explain our Methodology, Proposed Architecture, and Results. Finally, we will show our Novelty, Dataset, Web Interface, and Conclusion."
+> "Here is our presentation outline. First, we will cover the Introduction, Objectives, Background Study, and Gap Analysis. Then we will explain our Methodology and Results & Analysis. Finally, we will show what is new in our work, our Sample Dataset & Expected Output, Conclusion, and References."
 
 ---
 
